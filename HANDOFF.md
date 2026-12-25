@@ -7,6 +7,10 @@ What was decided while Rounds was first built, for whoever works on it next.
 - **Claude version:** a private page inside Claude with the same `app.css`, `js/` and `lib/`, and `claude-version/index.html` in place of `index.html`. It leaves out `js/offline.js`, `sw.js`, `fonts/`, `icons/` and the manifest. `SITE` in `core.js` is false there, and Claude, storage, images and downloads come from `window.claude`.
 - A change to shared code should go to both.
 
+## Who it is for
+- The owner builds on Windows. The person who studies with it uses a Mac, through the website or the installed app, and starts with their own empty data.
+- On Windows, `tests/site.py` needs permission to make a folder link. If that fails, turn on Developer Mode or copy the project to `tests/srv/rounds-med-study`.
+
 ## What the owner asked for
 - Built for a laptop first. Phones work too.
 - The question screen follows the older USMLE layout from a screenshot: blue bars, item list on the left, boxed choices, Mark, Lock, End Block. The real exam software changed in May 2026. The current pace is 20 questions in 30 minutes.
@@ -25,7 +29,8 @@ What was decided while Rounds was first built, for whoever works on it next.
 - Generated questions are original. They must not copy commercial question banks or mnemonic artwork.
 
 ## Not done yet
-- [ ] Create the GitHub repository, push, and turn on Pages (steps in `README.md`).
+- [x] GitHub repository and Pages site.
+- [ ] Decide on auto-accepting requests from one trusted person. If added, check the exact GitHub account in the workflow, never the name typed into the app, which anyone can enter.
 - [ ] Set up `@claude` on issues (steps in `README.md`). The workflow has not been run yet.
 - [ ] Try question writing with real Claude replies and judge the quality. Tests so far used stand-in replies.
 - [ ] Try it in Safari and as an installed app on a real Mac. Tests so far used Chromium.
