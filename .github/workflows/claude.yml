@@ -1,0 +1,32 @@
+# Lets Claude work on a change request when you, the owner, reply "@claude" on an issue.
+# It does nothing until you finish the setup in README.md. Visitors cannot start it:
+# the check below and the action itself both require write access to this repository.
+name: Claude
+on:
+  issue_comment:
+    types: [created]
+concurrency:
+  group: claude-${{ github.event.issue.number }}
+jobs:
+  claude:
+    if: >-
+      contains(github.event.comment.body, '@claude') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          # Uses your Claude plan. Create the token by running: claude setup-token
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # To pay by API key instead, delete the line above and use this one:
+          # anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}

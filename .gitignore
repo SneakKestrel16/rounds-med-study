@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+*.apkg
+*.colpkg
+Rounds backup*.json
+tests/files/
+tests/shots/
+tests/srv
+tests/col*
