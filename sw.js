@@ -1,15 +1,15 @@
 'use strict';
 // Online: always the newest files. Offline or slow: the saved copy. Study data is not here; it lives in the browser's database.
 // When you add or rename a file, add it to FILES. Changing CACHE forces a clean copy.
-const CACHE='rounds-1';
+const CACHE='rounds-2';
 const FILES=['./','index.html','app.css','manifest.webmanifest','fonts/fonts.css',
 'fonts/atkinson-hyperlegible-latin-400-normal.woff2','fonts/atkinson-hyperlegible-latin-700-normal.woff2','fonts/atkinson-hyperlegible-latin-400-italic.woff2','fonts/familjen-grotesk-latin-600-normal.woff2','fonts/familjen-grotesk-latin-700-normal.woff2',
-'js/core.js','js/local.js','js/bank.js','js/explain.js','js/ecg.js','js/import.js','js/make.js','js/exam.js','js/study.js','js/objectives.js','js/clinic.js','js/career.js','js/assist.js','js/boot.js','js/offline.js',
+'js/core.js','js/local.js','js/bank.js','js/explain.js','js/ecg.js','js/import.js','js/make.js','js/exam.js','js/study.js','js/objectives.js','js/clinic.js','js/career.js','js/assist.js','js/packs.js','js/boot.js','js/offline.js',
 'lib/pdf.min.js','lib/pdf.worker.min.js','lib/sql.js','lib/fzstd.js','lib/fflate.js','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 // Only this app's own old copies are removed: other sites on the same github.io address share this storage.
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^rounds-\d+$/.test(n)&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin||r.url.includes('/packs/'))return; // question sets are always fetched fresh
  e.respondWith((async()=>{const c=await caches.open(CACHE),saved=()=>c.match(r,{ignoreSearch:true}).then(x=>x||(r.mode==='navigate'?c.match('index.html'):undefined));
   const net=fetch(r).then(x=>{if(x.ok&&x.type==='basic')c.put(r,x.clone());return x});net.catch(()=>{});
   const first=await Promise.race([net.catch(()=>null),new Promise(ok=>setTimeout(ok,3000))]);

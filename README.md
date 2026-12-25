@@ -32,53 +32,40 @@ Most of the app works without this. Writing questions, feedback, the patient sim
 
 Each person uses their own. The key is kept in their browser and sent only to Anthropic. Other sites you publish at the same `YOUR-NAME.github.io` address share that browser storage, so only publish code you trust there. Never put a key in this repository.
 
-## Changes from the people who use it
+## Question sets for someone else
+
+You can write question sets on your computer with your own Claude plan and send them to the person who studies with Rounds. This repository is public, so each set is locked with a code. Requests and lecture files live in a second, private repository called `rounds-private`.
+
+**Set up once**, in a terminal in this folder. It needs [Node.js](https://nodejs.org) 18 or later, the [GitHub CLI](https://cli.github.com) and [Claude Code](https://code.claude.com/docs).
+
+```
+node tools/rounds.mjs setup
+cd ../rounds-private
+git init -b main
+git add -A
+git commit -m "Private folder for Rounds"
+gh repo create rounds-private --private --source . --remote origin --push
+gh api -X PUT repos/YOUR-NAME/rounds-private/collaborators/THEIR-GITHUB-NAME
+```
+
+They accept the emailed invitation, open `CODE.txt` there, and enter the code in Rounds under **Question sets**.
+
+**Each time**
+
+1. They fill in **Question sets, Request questions**. It opens a private request on GitHub.
+2. In this folder, run `claude`, then type `/make-questions`. Claude reads the request and any lectures, writes the set, and has a second Claude answer it without the key.
+3. You see a summary and say whether to send it.
+4. Their app shows the new questions the next time it is open online. Their answers and scores are not touched.
+
+To change the code, edit `CODE.txt` and tell them the new one. Sets already sent keep the old code, and anyone who had it can still open those.
+
+## Changes to the app
 
 **Their own copy:** on the **Ask Claude** page, anyone can ask for changes to their objectives, sections, questions, plan or colors. These affect only their copy.
 
-**The app itself:** the form at the bottom of that page opens a GitHub issue here. People can link their GitHub username there to see their requests and whether each is waiting, answered or done. No password or token is used. Nothing changes until you decide:
+**The app itself:** the form at the bottom of that page opens a private request in `rounds-private`. In this folder, run `claude`, then type `/make-changes`. Nothing is published until you approve it.
 
-1. Read the issue. If you want it, reply with `@claude` and what to do.
-2. Claude makes the change on a separate branch and links it in the issue.
-3. Open a pull request, check it, and merge. The website updates itself.
-
-To turn this on once, open a terminal in this folder:
-
-1. Create a token for your Claude plan. This needs [Claude Code](https://code.claude.com/docs) installed:
-
-   ```
-   claude setup-token
-   ```
-
-2. Save the token in this repository. Paste it when asked, not into the command itself:
-
-   ```
-   gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo YOUR-NAME/REPOSITORY-NAME
-   ```
-
-Only people with write access can start Claude this way, so visitors cannot use your plan or change the site.
-
-### Auto-accept for someone you trust
-
-Requests from a GitHub account you name can go live without you. They need no access to this repository. After the steps above:
-
-```
-gh variable set AUTO_ACCEPT_USERS --repo YOUR-NAME/REPOSITORY-NAME --body "their-github-username"
-```
-
-For more than one person, separate names with a comma and no spaces. To turn it off:
-
-```
-gh variable delete AUTO_ACCEPT_USERS --repo YOUR-NAME/REPOSITORY-NAME
-```
-
-GitHub confirms who sent each request. Claude then makes the change, the app's tests run, and it goes live if they pass. A change waits for you, on its own branch, if it:
-
-- fails a test, or is one of more than 5 requests in a day
-- touches API keys, page security, saved-data storage, tests or this automation
-- adds a link or connection to another site, adds or removes a file, or is very large
-
-Tests catch things that break. They do not catch a poor idea or a wrong medical fact, so look over the changes now and then. To undo one, open its commit on GitHub and choose **Revert**.
+You can also work from your phone: open an issue in this repository and comment `@claude` with what to do. To turn that on, run `claude setup-token`, then save the token with `gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo YOUR-NAME/REPOSITORY-NAME`. Only people with write access can start it.
 
 ## Good to know
 
