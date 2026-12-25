@@ -19,7 +19,8 @@ What was decided while Rounds was first built, for whoever works on it next.
 - Weekly objectives, with every new question checked against the objective it is meant to test. A question that misses is held back and replaced.
 - Every choice explains why it is right or wrong, and why the best answer beats it.
 - Section bookmarks on every question, with custom sections.
-- Users can ask Claude to change their own copy. Changes to the app go through GitHub issues that the owner approves.
+- Users can ask Claude to change their own copy. Question and app requests go to the private repository, and the owner starts and approves each one.
+- No costs beyond the owner's Claude plan. The plan may not be used to serve someone else's requests automatically, so there is no auto-accept, shared login or shared API key. An auto-accept workflow and a GitHub username link existed briefly and were removed; see the history.
 
 ## Choices worth keeping
 - Questions are written, then answered in a second pass that never sees the key. Mismatches go to "Held back".
@@ -29,8 +30,9 @@ What was decided while Rounds was first built, for whoever works on it next.
 - Generated questions are original. They must not copy commercial question banks or mnemonic artwork.
 
 ## Not done yet
+- [ ] Set up `rounds-private` (steps in `README.md`), then make one small real set with `/make-questions` and open it on the other person's computer.
+- [ ] The owner wants to hear about new requests from Claude rather than by GitHub email: a scheduled check of `rounds-private` that only notifies.
 - [x] GitHub repository and Pages site.
-- [ ] Turn on auto-accept: save the Claude token and set `AUTO_ACCEPT_USERS` (steps in `README.md`), then send one small test request. The workflow has not run for real yet; the guard and the tests were checked separately.
 - [ ] Set up `@claude` on issues (steps in `README.md`). The workflow has not been run yet.
 - [ ] Try question writing with real Claude replies and judge the quality. Tests so far used stand-in replies.
 - [ ] Try it in Safari and as an installed app on a real Mac. Tests so far used Chromium.
