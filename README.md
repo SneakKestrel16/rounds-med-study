@@ -36,7 +36,7 @@ Each person uses their own. The key is kept in their browser and sent only to An
 
 **Their own copy:** on the **Ask Claude** page, anyone can ask for changes to their objectives, sections, questions, plan or colors. These affect only their copy.
 
-**The app itself:** the form at the bottom of that page opens a GitHub issue here. Nothing changes until you decide:
+**The app itself:** the form at the bottom of that page opens a GitHub issue here. People can link their GitHub username there to see their requests and whether each is waiting, answered or done. No password or token is used. Nothing changes until you decide:
 
 1. Read the issue. If you want it, reply with `@claude` and what to do.
 2. Claude makes the change on a separate branch and links it in the issue.
