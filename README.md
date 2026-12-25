@@ -42,13 +42,43 @@ Each person uses their own. The key is kept in their browser and sent only to An
 2. Claude makes the change on a separate branch and links it in the issue.
 3. Open a pull request, check it, and merge. The website updates itself.
 
-To turn this on once:
+To turn this on once, open a terminal in this folder:
 
-1. Install the [Claude GitHub App](https://github.com/apps/claude) on this repository.
-2. On your computer, run `claude setup-token` in Claude Code to create a token for your Claude plan.
-3. In **Settings, Secrets and variables, Actions**, add it as `CLAUDE_CODE_OAUTH_TOKEN`.
+1. Create a token for your Claude plan. This needs [Claude Code](https://code.claude.com/docs) installed:
 
-Only people with write access can start Claude, so visitors cannot use your plan or change the site.
+   ```
+   claude setup-token
+   ```
+
+2. Save the token in this repository. Paste it when asked, not into the command itself:
+
+   ```
+   gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo YOUR-NAME/REPOSITORY-NAME
+   ```
+
+Only people with write access can start Claude this way, so visitors cannot use your plan or change the site.
+
+### Auto-accept for someone you trust
+
+Requests from a GitHub account you name can go live without you. They need no access to this repository. After the steps above:
+
+```
+gh variable set AUTO_ACCEPT_USERS --repo YOUR-NAME/REPOSITORY-NAME --body "their-github-username"
+```
+
+For more than one person, separate names with a comma and no spaces. To turn it off:
+
+```
+gh variable delete AUTO_ACCEPT_USERS --repo YOUR-NAME/REPOSITORY-NAME
+```
+
+GitHub confirms who sent each request. Claude then makes the change, the app's tests run, and it goes live if they pass. A change waits for you, on its own branch, if it:
+
+- fails a test, or is one of more than 5 requests in a day
+- touches API keys, page security, saved-data storage, tests or this automation
+- adds a link or connection to another site, adds or removes a file, or is very large
+
+Tests catch things that break. They do not catch a poor idea or a wrong medical fact, so look over the changes now and then. To undo one, open its commit on GitHub and choose **Revert**.
 
 ## Good to know
 
