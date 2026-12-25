@@ -30,7 +30,7 @@ What was decided while Rounds was first built, for whoever works on it next.
 
 ## Not done yet
 - [x] GitHub repository and Pages site.
-- [ ] Decide on auto-accepting requests from one trusted person. If added, check the exact GitHub account in the workflow, never the name typed into the app, which anyone can enter.
+- [ ] Turn on auto-accept: save the Claude token and set `AUTO_ACCEPT_USERS` (steps in `README.md`), then send one small test request. The workflow has not run for real yet; the guard and the tests were checked separately.
 - [ ] Set up `@claude` on issues (steps in `README.md`). The workflow has not been run yet.
 - [ ] Try question writing with real Claude replies and judge the quality. Tests so far used stand-in replies.
 - [ ] Try it in Safari and as an installed app on a real Mac. Tests so far used Chromium.
