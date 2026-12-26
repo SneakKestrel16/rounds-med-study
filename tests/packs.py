@@ -3,6 +3,7 @@ import json,mimetypes,os,re,shutil,subprocess,tempfile
 from playwright.sync_api import sync_playwright
 HERE=os.path.dirname(os.path.abspath(__file__));SRC=os.path.dirname(HERE);T=tempfile.mkdtemp();ROOT=T+'/app';PRIV=T+'/rounds-private';W=PRIV+'/work/'
 shutil.copytree(SRC,ROOT,ignore=shutil.ignore_patterns('.git','tests','node_modules'))
+open(ROOT+'/packs/index.json','w').write('{"v":1,"sets":[]}\n') # the sets already sent stay out of the test
 def tool(*a,ok=True):
     r=subprocess.run(['node',ROOT+'/tools/rounds.mjs',*a],capture_output=True,text=True,env={**os.environ,'ROUNDS_PRIVATE':PRIV},encoding='utf8')
     assert (r.returncode==0)==ok,(a,r.stdout,r.stderr);return r.stdout+r.stderr
@@ -37,11 +38,14 @@ with sync_playwright() as pw:
     print(ev("Object.values(S.questions).map(q=>[q.id.slice(-2),secOf(q),q.ch[q.ans],q.why[q.ans],q.vs.filter(x=>x).length,!!q.pic,q.obj.length,q.from])"));assert ev("Object.values(S.questions).every(q=>q.ch[q.ans]=='Right'&&q.why[q.ans]=='yes'&&q.vs[q.ans]=='')");shot('pk3')
     p.click('[data-a=setPlay]');p.wait_for_selector('.vig');shot('pk4');assert ev("$('#exam img[data-pic]').naturalWidth")>100;ev("Exam.a().pick=Exam.q().ans;A.xsubmit();Exam.close()")
     ev("Store.del('questions',Object.keys(S.questions).find(k=>!S.questions[k].log.length));render()");p.click('text=Restore deleted');p.wait_for_selector('text=1 question added');assert ev("[bank().length,allLogs().length]")==[3,1]
+    # any number can be typed, and the button works on the first press
+    p.fill('#rsn','17');assert '**17' in ev("decodeURIComponent($('#rsgo').href)").replace('Questions:** ','**');p.fill('#rsn','900');assert 'Questions:** 50' in ev("decodeURIComponent($('#rsgo').href)");p.fill('#rsn','10')
+    ev("location.hash='practice'");p.wait_for_selector('#pfn');p.fill('#pfn','2');assert p.inner_text('#pfgo')=='Start 2 questions';p.click('#pfgo');p.wait_for_selector('.vig');assert ev('Exam.s.ids.length')==2;ev('Exam.close()');p.fill('#mkn','7');assert p.inner_text('#mkgo')=='Write 7 questions' and ev('T.make.n')==7;p.fill('#mkn','1');assert p.inner_text('#mkgo')=='Write 1 question';ev("location.hash='sets'");p.wait_for_selector('#rst')
     p.fill('#rst','Cushing & Addison');p.select_option('#rsk','wk');p.check('#rsf');u=p.get_attribute('#rsgo','href');print(u[:150]);assert u.startswith('https://github.com/tester/rounds-private/issues/new?title=Questions%3A%20Cushing%20%26%20Addison') and 'Compare%20nephritic' in u and 'Lecture%20files' in u
     ev("location.hash='assist'");p.wait_for_selector('#rqt');p.fill('#rqt','Dark theme');assert '/tester/rounds-private/issues/new?title=App%20change%3A%20Dark%20theme' in p.get_attribute('#rqgo','href')
     # the owner's settings: message, hidden pages, request forms
     dump({'v':1,'message':'New <b>renal</b> set','at':7,'hide':['ecg','papers','rotations','programs','today','nope'],'requests':False},ROOT+'/settings.json');ev("location.hash='today'");p.reload();p.wait_for_selector('text=New <b>renal</b> set');m=p.inner_text('nav');assert 'ECG' not in m and 'Career' not in m and 'Today' in m and 'Acid-base' in m,m;shot('ow1')
-    p.click('[data-a=ownerOk]');assert not p.locator('[data-a=ownerOk]').count();ev("location.hash='sets'");p.wait_for_selector('[data-a=rsCopy].go');assert not p.locator('#rsgo').count();ev("location.hash='assist'");p.wait_for_selector('#rqt');assert not p.locator('#rqgo').count() and p.locator('[data-a=rqCopy]').count();ev("location.hash='ecg'");p.wait_for_selector('h1:has-text("ECG")')
+    p.click('[data-a=ownerOk]');assert not p.locator('[data-a=ownerOk]').count();ev("location.hash='sets'");p.wait_for_selector('[data-a=rsText].go');assert not p.locator('#rsgo').count();ev("location.hash='assist'");p.wait_for_selector('#rqt');assert not p.locator('#rqgo').count() and p.locator('[data-a=rqCopy]').count();ev("location.hash='ecg'");p.wait_for_selector('h1:has-text("ECG")')
     os.remove(ROOT+'/settings.json');ev('Store.settle()');ev("location.hash='today'");p.reload();p.wait_for_selector('nav a');p.wait_for_timeout(300);errs[:]=[e for e in errs if '404' not in e];assert 'ECG' not in p.inner_text('nav') and not p.locator('[data-a=ownerOk]').count();dump({'v':1},ROOT+'/settings.json');p.reload();p.wait_for_selector('nav a:has-text("ECG")');assert 'Career' in p.inner_text('nav')
     ev('Store.settle()');p.wait_for_timeout(200);p.reload();p.wait_for_selector('nav a');p.wait_for_timeout(400);assert ev("[Packs.code.length,Packs.fresh().length]")==[20,0];ev("location.hash='backup'");p.wait_for_timeout(100)
     with p.expect_download() as d:p.click('[data-a=bkOut]')
@@ -54,6 +58,24 @@ with sync_playwright() as pw:
     dump([{'patient':1,'dx':'PE','problem':''},{'patient':2,'dx':'pneumonia','problem':''}],W+'b.json');assert '1 of 2 passed' in tool('check',g,W+'b.json');tool('pack',g,ok=False);dump([{'patient':2,'dx':'lung clot','problem':''}],W+'b.json');assert 'Ready to pack' in tool('check',g,W+'b.json');assert '2 patients' in tool('pack',g);assert json.load(open(ROOT+'/packs/index.json'))['sets'][1]['c']==2
     dump({'v':1,'claude':False},ROOT+'/settings.json');ev('Store.settle()');ev("location.hash='today'");p.reload();p.wait_for_selector('text=2 new patients for you');shot('pk5');p.click('.go[data-a=setAdd]');p.wait_for_selector('text=2 patients added');ev("location.hash='patient'");p.wait_for_selector('text=8 patients waiting');assert 'Breathless <b>' in p.inner_text('main');p.click('[data-a=csGo] >> nth=6');p.fill('#cssay','recent flights?');p.press('#cssay','Enter');p.wait_for_selector('text=Tokyo');ev('csQuit()')
     ev("location.hash='sets'");p.click('[data-a=rsKind][data-v="App change"]');p.fill('#rso','Bigger text');assert 'App%20change%3A%20Bigger%20text' in p.get_attribute('#rsgo','href')
-    p.set_viewport_size({'width':375,'height':667});ev("location.hash='sets'");p.wait_for_timeout(150);assert ev('document.documentElement.scrollWidth-innerWidth')<=0
+    # requests sent from inside the app with a sending key, and what comes back
+    K='github_pat_'+'A1b2C3d4_'*5;sent=[];st={'code':200};box=[{'title':'Questions: Old','state':'closed','created_at':'2026-12-20T10:00:00Z','url':'u1'}]
+    def api(r):
+        q=r.request;h={'access-control-allow-origin':'*','access-control-allow-headers':'*'}
+        if q.method=='OPTIONS':return r.fulfill(status=204,headers=h)
+        assert q.headers['authorization']=='Bearer '+K and '/repos/tester/rounds-private/issues' in q.url,q.url
+        if st['code']!=200:return r.fulfill(status=st['code'],headers=h,json={})
+        if q.method=='POST':sent.append(q.post_data_json);box.insert(0,{'title':sent[-1]['title'],'state':'open','created_at':'2026-12-26T10:00:00Z','url':'u%d'%(9+len(sent))});return r.fulfill(status=201,headers=h,json={'number':1})
+        r.fulfill(headers=h,json=[{'issue_url':'u1','body':'Ready <b>now</b>'}] if 'comments' in q.url else box)
+    c.route('https://api.github.com/**',api);ev("location.hash='today'");ev("location.hash='sets'");p.wait_for_selector('[data-a=rsText]');shot('pk6')
+    ev("()=>{navigator.share=async o=>{window.__sh=o.text}}");p.fill('#rso','Bigger text');p.click('[data-a=rsText]');assert ev('__sh')=='App change: Bigger text'
+    p.click('text=Add a sending key');st['code']=401;p.fill('#pkc',K);p.press('#pkc','Enter');p.wait_for_selector('text=no longer works');assert ev('Mail.key')=='';st['code']=200;p.fill('#pkc',CODE+'  '+K);p.press('#pkc','Enter');p.wait_for_selector('[data-a=rsSend]');assert ev('Packs.code').replace('-','')==CODE.replace('-','')
+    p.wait_for_selector('text=Ready <b>now</b>');p.fill('#rso','Bigger <text>');p.click('[data-a=rsSend]');p.wait_for_selector('text=App change: Bigger <text>');assert sent==[{'title':'App change: Bigger <text>','body':'Bigger <text>'}] and p.input_value('#rso')=='';shot('pk7')
+    st['code']=500;p.fill('#rso','keep me');p.click('[data-a=rsSend]');p.wait_for_selector('text=could not take it');assert p.input_value('#rso')=='keep me' and len(sent)==1;st['code']=200
+    ev("location.hash='sets'");p.click('[data-a=rsKind][data-v=Questions]');p.fill('#rst','Heart');p.fill('#rsn','17');p.fill('#rso','');p.click('[data-a=rsSend]');p.wait_for_selector('text=Questions: Heart');assert '**Questions:** 17' in sent[-1]['body']
+    ev('Store.settle()');p.wait_for_timeout(200);p.reload();p.wait_for_selector('[data-a=rsSend]');ev("location.hash='backup'")
+    with p.expect_download() as d:p.click('[data-a=bkOut]')
+    assert 'github_pat' not in open(d.value.path(),encoding='utf8').read();ev("location.hash='sets'");p.click('[data-a=keyForget]');p.wait_for_selector('[data-a=rsText]')
+    errs[:]=[e for e in errs if ' 401' not in e and ' 500' not in e];p.set_viewport_size({'width':375,'height':667});ev("location.hash='sets'");p.wait_for_timeout(150);assert ev('document.documentElement.scrollWidth-innerWidth')<=0
     print('ERR',errs);b.close()
 shutil.rmtree(T,ignore_errors=True)

@@ -144,3 +144,7 @@ button.mark{min-height:32px}button.mark:hover{filter:brightness(1.15)}.mark.off{
 #calc{right:8px;top:auto;bottom:76px}
 }
 .warn:empty{display:none}
+/* Library folders */
+.dirb{display:flex;gap:10px;align-items:center;border-color:transparent;background:none;padding-left:4px;text-align:left}
+.dirin{margin-left:12px;padding-left:18px;border-left:2px solid var(--line)}
+[data-dropdir].over{outline:2px solid currentColor;outline-offset:2px}
