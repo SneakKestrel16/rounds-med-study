@@ -22,6 +22,11 @@ What was decided while Rounds was first built, for whoever works on it next.
 - Users can ask Claude to change their own copy. Question and app requests go to the private repository, and the owner starts and approves each one.
 - No costs beyond the owner's Claude plan. The plan may not be used to serve someone else's requests automatically, so there is no auto-accept, shared login or shared API key. An auto-accept workflow and a GitHub username link existed briefly and were removed; see the history.
 
+## Copy and paste with a free Claude account
+- `toClaude` in `js/local.js` copies a request and opens claude.ai in one click. The reply comes back from the clipboard in one click, and an incomplete reply is refused before it is used. Links that fill in the message at claude.ai were not used because they do not work reliably.
+- `byHand()` in `js/core.js` is true in this mode. Questions are then written 10 at a time and checked together, so 10 questions take 2 trips. The check opens a fresh chat, so it never sees the key.
+- A patient case runs in one Claude chat from start to finish. Only the graded result comes back, through `phTake` in `js/clinic.js`.
+
 ## Rounds Control
 - The owner manages Rounds from a private Claude desktop app, Rounds Control. It runs git, Node and the GitHub CLI in this folder on the owner's computer, and every send or publish is a button the owner presses.
 - It writes `settings.json` (read by `js/owner.js`), runs `tools/rounds.mjs`, and reads the rules in `.claude/commands/make-questions.md`. Keep their names and output wording, or update that app too.

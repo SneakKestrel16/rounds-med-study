@@ -56,7 +56,23 @@ with sync_playwright() as pw:
     x=open(d.value.path()).read();print('backup has key?','SECRET' in x,'sk-ant' in x,d.value.suggested_filename)
     # copy and paste
     p.click('[data-a=aiSetup]');p.check('#modal [value=paste]');p.click('#modal .go');p.wait_for_timeout(100);n=len(reqs)
-    ev("T.make.check=false;T.make.n=5;T.make.topic='gout';make();0");p.wait_for_selector('#ppr');shot('s3');nq=int(re.search(r'Write (\d+)',p.input_value('#ppq'))[1]);p.fill('#ppr','Sure!\n'+'\n'.join(Q(i,None) for i in range(nq)));p.click('[data-a=ppUse]');p.wait_for_selector('#ppr');p.keyboard.press('Escape');wf("!T.make.job.live");print('paste',ev("T.make.job.text"),'api calls',len(reqs)-n)
+    c.grant_permissions(['clipboard-read','clipboard-write'],origin='http://127.0.0.1:8124');c.route('https://claude.ai/**',lambda r:r.fulfill(body='claude'));clip=lambda t:ev("t=>navigator.clipboard.writeText(t)",t)
+    def carry(reply): # one button copies and opens Claude, the other brings the reply back
+        p.wait_for_selector('[data-a=ppCopy]')
+        with c.expect_page() as t:p.click('[data-a=ppCopy]')
+        assert t.value.url=='https://claude.ai/new';t.value.close();p.bring_to_front();q=ev('navigator.clipboard.readText()');p.click('[data-a=ppPaste]');p.wait_for_selector('#ppe:has-text("That is the request")');clip(reply(q));p.click('[data-a=ppPaste]');return q
+    ev("T.make.check=true;T.make.n=10;T.make.topic='gout';make();0");n0=ev('bank().length');p.wait_for_selector('[data-a=ppCopy]');shot('s3')
+    q1=carry(lambda q:'I could not do that');p.wait_for_selector('#ppe:has-text("not the whole reply")');assert int(re.search(r'Write (\d+)',q1)[1])==10
+    clip('Sure!\n'+'\n'.join(Q(i,None) for i in range(10)));p.click('[data-a=ppPaste]');p.wait_for_selector('text=fresh chat');carry(lambda q:'```json\n'+json.dumps([{'n':i+1,'answer':re.search(r'([A-E])\. Right one',x)[1],'problem':'','fits':True} for i,x in enumerate(re.split(r'QUESTION \d+\n',q)[1:])])+'\n```')
+    wf("!T.make.job.live");print('paste: 10 questions in 2 trips',ev("[T.make.job.text,T.make.job.ids.filter(i=>S.questions[i].chk=='ok').length]"),'api calls',len(reqs)-n);assert ev('bank().length')==n0+10 and p.locator('#modal').is_hidden()
+    ev("T.make.n=5;make();0");p.wait_for_selector('[data-a=ppCopy]');p.click('#modal summary');p.fill('#ppr','x');p.click('[data-a=ppUse]');p.wait_for_selector('#ppe:has-text("not the whole")');p.keyboard.press('Escape');wf("!T.make.job.live")
+    # a whole patient case in one Claude chat
+    ev("location.hash='patient'");p.wait_for_selector('[data-a=phOpen]');p.fill('#pcc','Chest pain <b>');shot('s4')
+    with c.expect_page() as t:p.click('[data-a=phOpen]')
+    t.value.close();p.bring_to_front();x=ev('navigator.clipboard.readText()');assert 'Chief concern: Chest pain <b>.' in x and 'DONE' in x and 'internal medicine' in x;p.click('[data-a=phBack]');p.wait_for_selector('#phe:has-text("not the graded reply")')
+    g={'name':'Ann <img src=x onerror=alert(1)>','age':'54-year-old woman','setting':'Clinic','vitals':'BP 120/80','dx':'Pericarditis','score':'82','summary':'Good. Clear.','covered':['Onset'],'missed':['ECG: needed',{'a':1}],'differential':'ok','plan':['x','y'],'communication':'kind','next':'Ask why'};clip('Well done!\n```json\n'+json.dumps(g)+'\n```');p.click('[data-a=phBack]');p.wait_for_selector('text=Pericarditis');shot('s5');assert '82' in p.inner_text('main') and not p.locator('main img').count()
+    p.click('[data-a=pQuit]');p.wait_for_selector('[data-a=phBack]');p.click('[data-a=phBack]');p.wait_for_selector('#phe:has-text("already saved")');assert ev("Object.values(S.items).filter(i=>i.kind=='case'&&i.dx=='Pericarditis').length")==1;p.click('[data-a=pOld] >> nth=0');p.wait_for_selector('#modal >> text=You covered');p.keyboard.press('Escape')
+    c.clear_permissions();ev("navigator.clipboard.readText=()=>Promise.reject(1);0");p.click('[data-a=phBack]');p.wait_for_selector('#phr');assert p.is_visible('#phr');print('patient case ok')
     # offline
     ev("A.starter()");p.keyboard.press('a');p.keyboard.press('Enter');ev("Exam.close()");ev("Store.settle()");p.wait_for_timeout(500);k=ev("[bank().length,allLogs().length]")
     srv.shutdown();srv.server_close();c.set_offline(True);p.reload();p.wait_for_selector('nav a',timeout=15000);wf("bank().length>0");print('offline same data',ev("[bank().length,allLogs().length]")==k,k)

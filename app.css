@@ -143,3 +143,4 @@ button.mark{min-height:32px}button.mark:hover{filter:brightness(1.15)}.mark.off{
 .xs{top:auto;bottom:72px;left:0;width:auto;max-height:60vh;border-left:0;border-top:3px solid var(--bar);box-shadow:0 -8px 24px rgb(0 0 0/.25)}
 #calc{right:8px;top:auto;bottom:76px}
 }
+.warn:empty{display:none}
