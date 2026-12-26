@@ -6,7 +6,8 @@ A study app for medical students. Plain HTML, CSS and JavaScript with no build s
 - `index.html` loads every script in order. `js/core.js` holds helpers, storage, routing and the Claude connection.
 - `js/bank.js` starter questions, lab values, drugs and organisms. `js/explain.js` best-answer comparisons and section bookmarks.
 - `js/import.js` reads files. `js/make.js` and `js/objectives.js` write questions. `js/exam.js` is the question screen.
-- `js/study.js`, `js/clinic.js`, `js/career.js`, `js/assist.js` are the other pages. `js/local.js` and `js/packs.js` are for the website and installed app.
+- `js/study.js`, `js/clinic.js`, `js/career.js`, `js/assist.js` are the other pages. `js/local.js`, `js/packs.js` and `js/owner.js` are for the website and installed app.
+- `settings.json` is what the owner sets for everyone: a message, hidden pages, and whether request forms show. The owner changes it from Rounds Control, a private Claude app. It is public, so keep it free of anything private.
 - `tools/rounds.mjs` makes locked question sets in `packs/`. `.claude/commands/` holds `/make-questions` and `/make-changes`. Requests and lectures are in the private repository, cloned to `../rounds-private`.
 - `lib/` is third-party code. Do not edit it.
 

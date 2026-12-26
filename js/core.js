@@ -100,7 +100,7 @@ const NAV=[['today','Today'],['practice','Question bank'],['objectives','Objecti
 let view='today';
 const go=v=>{if(location.hash.slice(1)==v)render();else location.hash=v};
 function nav(){const due=Object.values(S.cards).filter(c=>c.due<=day()).length,n={cards:due,library:Object.keys(S.sources).length,sets:SITE?Packs.fresh().length:0};
- $('#nav').innerHTML=html`<b>Rounds</b>${NAV.map(x=>!x?'':typeof x=='string'?html`<small>${x}</small>`:html`<a href="#${x[0]}" ${raw(view==x[0]?'aria-current="page"':'')}>${x[1]}${n[x[0]]?html`<i>${n[x[0]]}</i>`:''}</a>`)}`;const c=$('#nav [aria-current]');if(c&&innerWidth<=900)$('#nav').scrollLeft=c.offsetLeft-80}
+ $('#nav').innerHTML=html`<b>Rounds</b>${Owner.menu().map(x=>!x?'':typeof x=='string'?html`<small>${x}</small>`:html`<a href="#${x[0]}" ${raw(view==x[0]?'aria-current="page"':'')}>${x[1]}${n[x[0]]?html`<i>${n[x[0]]}</i>`:''}</a>`)}`;const c=$('#nav [aria-current]');if(c&&innerWidth<=900)$('#nav').scrollLeft=c.offsetLeft-80}
 function render(){const m=$('#main'),keep=document.activeElement?.id,pos=keep&&document.activeElement.selectionStart;m.innerHTML=val(V[view]());nav();After[view]?.();Pics.warm(m);
  if(keep){const e=document.getElementById(keep);if(e&&m.contains(e)){e.focus({preventScroll:true});try{e.setSelectionRange(pos,pos)}catch(x){}}}}
 function route(){const v=location.hash.slice(1);view=V[v]?v:'today';render();scrollTo(0,0)}
@@ -112,9 +112,9 @@ document.addEventListener('input',e=>{const f=e.target.dataset.i;if(f)A[f]?.(e,e
 document.addEventListener('submit',e=>{e.preventDefault();A[e.target.dataset.s]?.(e,e.target)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#modal').hidden){closeModal();return}
  if(e.key=='Tab'&&!$('#modal').hidden){const f=$$('button,input,select,textarea,a[href]',$('#modal'));if(!f.length)return;if(e.shiftKey&&document.activeElement==f[0]){f[f.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement==f[f.length-1]){f[0].focus();e.preventDefault()}}});
-async function boot(){Pics.get();await Store.open();if(SITE){await Local.load();await Packs.load();navigator.storage?.persist?.().catch(()=>{})}AI.open();addEventListener('hashchange',route);
+async function boot(){Pics.get();await Store.open();if(SITE){await Local.load();await Packs.load();await Owner.load();navigator.storage?.persist?.().catch(()=>{})}AI.open();addEventListener('hashchange',route);
  if(Store.kind=='down'){$('#main').innerHTML=val(hero('Your saved work could not be reached','Nothing has been lost. Check your connection, then reload this page.'));return}
- applyLook();route();if(SITE)Packs.check();
+ applyLook();route();if(SITE){Packs.check();Owner.check()}
  if(Store.kind=='local'&&!SITE)say('Not signed in to saved storage: your work stays in this browser only.');
  const hot=window.claude?.hot;hot?.snapshot?.(()=>({f:$$('#main input[id],#main textarea[id]').filter(e=>e.type!='file').map(e=>[e.id,e.type=='checkbox'?e.checked:e.value])}));
  hot?.ready?.(d=>d?.f?.forEach(([i,v])=>{const e=document.getElementById(i);if(e&&e.type!='file'){if(typeof v=='boolean')e.checked=v;else e.value=v}}));
