@@ -22,6 +22,13 @@ What was decided while Rounds was first built, for whoever works on it next.
 - Users can ask Claude to change their own copy. Question and app requests go to the private repository, and the owner starts and approves each one.
 - No costs beyond the owner's Claude plan. The plan may not be used to serve someone else's requests automatically, so there is no auto-accept, shared login or shared API key. An auto-accept workflow and a GitHub username link existed briefly and were removed; see the history.
 
+## Running with no Claude on the student's side
+- The owner asked for no paid account, no API key, and everything inside the app. `"claude": false` in `settings.json` does this. `solo()` in `js/core.js` is true then, and every page has something that works without Claude in place of what needed it.
+- Ready-made patients: `js/findings.js` holds the 174 things a student can ask, examine or order and the usual answers, `js/asks.js` example phrasings, `js/understand.js` the matching, `js/patients.js` the six that come with the app, and `js/cases.js` the visit and the grading. Sets can carry more, under `cases`.
+- Matching was tested on 150 lines it had never seen: 91% answered right, 4% offered as a choice, 5% misheard. Every reply shows which question it answers, and “Not what I meant” takes it back. `node tests/understand.mjs` repeats the test. Never tune on `tests/typed.json`; write new lines instead.
+- Grading by words can miss a right answer said another way, so the student can tick a step or count a diagnosis.
+- The six patients were diagnosed blind by a separate Claude, 6 of 6. It then checked the teaching against the 2025 ACC/AHA acute coronary syndromes guideline, the 2024 ADA/EASD consensus on hyperglycemic crises, the 2023 AHA/ASA subarachnoid hemorrhage guideline, the 2026 AHA/ACC pulmonary embolism guideline summary and AAFP and JSCAI reviews of right ventricular infarction. Ten corrections were made. Not looked up, from general knowledge only: levothyroxine dosing, TSH timing and calcium spacing, stopping estrogen, the 3-month course for a clot, the oxygen threshold, and surgical backup for the enema. No clinician has reviewed them.
+
 ## Copy and paste with a free Claude account
 - `toClaude` in `js/local.js` copies a request and opens claude.ai in one click. The reply comes back from the clipboard in one click, and an incomplete reply is refused before it is used. Links that fill in the message at claude.ai were not used because they do not work reliably.
 - `byHand()` in `js/core.js` is true in this mode. Questions are then written 10 at a time and checked together, so 10 questions take 2 trips. The check opens a fresh chat, so it never sees the key.

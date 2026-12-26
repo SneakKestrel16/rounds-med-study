@@ -23,6 +23,7 @@ answers(q2={'fits':False});assert '2 of 3 passed' in tool('check',f,W+'a.json');
 s=json.load(open(f,encoding='utf8'));k=s['questions'][0]['stem'];s['questions'][0]['stem']=k+' New.';dump(s);assert 'changed since' in tool('pack',f,ok=False);s['questions'][0]['stem']=k;dump(s)
 print(tool('pack',f).strip().split('\n')[0]);ID=json.load(open(ROOT+'/packs/index.json'))['sets'][0]['id'];raw=open(f'{ROOT}/packs/{ID}.pack','rb').read();assert b'Nephrotic' not in raw and b'edema' not in raw and 'Nephrotic' not in open(ROOT+'/packs/index.json').read()
 H='https://tester.github.io/rounds-med-study/'
+dump({'v':1},ROOT+'/settings.json')
 def files(r):
     n=r.request.url[len(H):].split('?')[0].split('#')[0] or 'index.html';p=os.path.join(ROOT,n)
     r.fulfill(path=p,content_type=mimetypes.guess_type(p)[0] or 'application/octet-stream') if os.path.isfile(p) else r.fulfill(status=404)
@@ -40,12 +41,19 @@ with sync_playwright() as pw:
     ev("location.hash='assist'");p.wait_for_selector('#rqt');p.fill('#rqt','Dark theme');assert '/tester/rounds-private/issues/new?title=App%20change%3A%20Dark%20theme' in p.get_attribute('#rqgo','href')
     # the owner's settings: message, hidden pages, request forms
     dump({'v':1,'message':'New <b>renal</b> set','at':7,'hide':['ecg','papers','rotations','programs','today','nope'],'requests':False},ROOT+'/settings.json');ev("location.hash='today'");p.reload();p.wait_for_selector('text=New <b>renal</b> set');m=p.inner_text('nav');assert 'ECG' not in m and 'Career' not in m and 'Today' in m and 'Acid-base' in m,m;shot('ow1')
-    p.click('[data-a=ownerOk]');assert not p.locator('[data-a=ownerOk]').count();ev("location.hash='sets'");p.wait_for_selector('text=say the topic');assert not p.locator('#rsgo').count();ev("location.hash='assist'");p.wait_for_selector('#rqt');assert not p.locator('#rqgo').count() and p.locator('[data-a=rqCopy]').count();ev("location.hash='ecg'");p.wait_for_selector('h1:has-text("ECG")')
+    p.click('[data-a=ownerOk]');assert not p.locator('[data-a=ownerOk]').count();ev("location.hash='sets'");p.wait_for_selector('[data-a=rsCopy].go');assert not p.locator('#rsgo').count();ev("location.hash='assist'");p.wait_for_selector('#rqt');assert not p.locator('#rqgo').count() and p.locator('[data-a=rqCopy]').count();ev("location.hash='ecg'");p.wait_for_selector('h1:has-text("ECG")')
     os.remove(ROOT+'/settings.json');ev('Store.settle()');ev("location.hash='today'");p.reload();p.wait_for_selector('nav a');p.wait_for_timeout(300);errs[:]=[e for e in errs if '404' not in e];assert 'ECG' not in p.inner_text('nav') and not p.locator('[data-a=ownerOk]').count();dump({'v':1},ROOT+'/settings.json');p.reload();p.wait_for_selector('nav a:has-text("ECG")');assert 'Career' in p.inner_text('nav')
     ev('Store.settle()');p.wait_for_timeout(200);p.reload();p.wait_for_selector('nav a');p.wait_for_timeout(400);assert ev("[Packs.code.length,Packs.fresh().length]")==[20,0];ev("location.hash='backup'");p.wait_for_timeout(100)
     with p.expect_download() as d:p.click('[data-a=bkOut]')
     x=open(d.value.path(),encoding='utf8').read();assert CODE.replace('-','') not in x and CODE not in x
     bad=bytearray(raw);bad[-5]^=1;open(f'{ROOT}/packs/{ID}.pack','wb').write(bad);assert 'did not open' in ev(f"openSet('{ID}').catch(e=>e)")
+    # patients in a set: checked blind, locked, added and seen, with everything that needs Claude switched off
+    P=json.loads(subprocess.run(['node','-e',"const s=require('fs').readFileSync('js/patients.js','utf8').replace(/^'use strict';/,'');console.log(JSON.stringify(Function(s+';return PATIENTS')()))"],cwd=ROOT,capture_output=True,text=True).stdout);g=W+'pts.json';mk=lambda **k:{**{x:y for x,y in P[4].items() if x!='id'},'title':'Breathless <b>','name':'New Person',**k}
+    dump({'title':'P','cases':[mk(a={**P[4]['a'],'h.nope':'x'}),mk(opening='I think I have a pulmonary embolism'),mk(ddx=[{'name':'PE','why':'x'},{'name':'Asthma','why':'x'}])]},g);o=tool('quiz',g,ok=False);assert all(x in o for x in('h.nope','gives the diagnosis away','would be graded as the right')),o
+    dump({'title':'New patients','cases':[mk(),mk(name='Second')]},g);assert '2 to check' in tool('quiz',g);z=open(W+'pts.quiz.md',encoding='utf8').read();assert 'embol' not in z.lower() and 'apixaban' not in z and 'Tokyo' in z
+    dump([{'patient':1,'dx':'PE','problem':''},{'patient':2,'dx':'pneumonia','problem':''}],W+'b.json');assert '1 of 2 passed' in tool('check',g,W+'b.json');tool('pack',g,ok=False);dump([{'patient':2,'dx':'lung clot','problem':''}],W+'b.json');assert 'Ready to pack' in tool('check',g,W+'b.json');assert '2 patients' in tool('pack',g);assert json.load(open(ROOT+'/packs/index.json'))['sets'][1]['c']==2
+    dump({'v':1,'claude':False},ROOT+'/settings.json');ev('Store.settle()');ev("location.hash='today'");p.reload();p.wait_for_selector('text=2 new patients for you');shot('pk5');p.click('.go[data-a=setAdd]');p.wait_for_selector('text=2 patients added');ev("location.hash='patient'");p.wait_for_selector('text=8 patients waiting');assert 'Breathless <b>' in p.inner_text('main');p.click('[data-a=csGo] >> nth=6');p.fill('#cssay','recent flights?');p.press('#cssay','Enter');p.wait_for_selector('text=Tokyo');ev('csQuit()')
+    ev("location.hash='sets'");p.click('[data-a=rsKind][data-v="App change"]');p.fill('#rso','Bigger text');assert 'App%20change%3A%20Bigger%20text' in p.get_attribute('#rsgo','href')
     p.set_viewport_size({'width':375,'height':667});ev("location.hash='sets'");p.wait_for_timeout(150);assert ev('document.documentElement.scrollWidth-innerWidth')<=0
     print('ERR',errs);b.close()
 shutil.rmtree(T,ignore_errors=True)

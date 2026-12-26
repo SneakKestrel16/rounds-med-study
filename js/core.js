@@ -8,6 +8,8 @@ const raw=s=>new Raw(s);
 const val=v=>v instanceof Raw?v.s:Array.isArray(v)?v.map(val).join(''):v===false||v==null?'':esc(v);
 const html=(p,...v)=>raw(p.reduce((a,s,i)=>a+val(v[i-1])+s));
 const SITE=!window.claude?.use; // true on GitHub Pages or in the installed app, false inside Claude
+// The owner can run Rounds with no Claude on this side: everything is made ahead and arrives in sets. See js/owner.js.
+const solo=()=>SITE&&!Owner.claude;
 const byHand=()=>SITE&&Local.cfg.mode=='paste'; // requests are carried to claude.ai and back, so each one should do as much as it can
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);

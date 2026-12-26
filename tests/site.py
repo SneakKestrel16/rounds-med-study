@@ -27,7 +27,7 @@ def api(r):
     else:out='{"reply":"hello","actions":[{"do":"settings","text_size":"small"}]}'
     r.fulfill(status=200,headers={**h,'content-type':'text/event-stream'},body=sse(out))
 with sync_playwright() as pw:
-    b=pw.chromium.launch();c=b.new_context(viewport={'width':1360,'height':850},accept_downloads=True);c.route('https://api.anthropic.com/**',api);p=c.new_page();errs=[]
+    b=pw.chromium.launch();c=b.new_context(viewport={'width':1360,'height':850},accept_downloads=True);c.route('https://api.anthropic.com/**',api);c.route('**/settings.json',lambda r:r.fulfill(json={'v':1}));p=c.new_page();errs=[]
     p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and errs.append(m.text[:300]))
     p.goto(U);p.wait_for_selector('text=starter block');ev=p.evaluate
     def wf(x):
