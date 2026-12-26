@@ -148,3 +148,10 @@ button.mark{min-height:32px}button.mark:hover{filter:brightness(1.15)}.mark.off{
 .dirb{display:flex;gap:10px;align-items:center;border-color:transparent;background:none;padding-left:4px;text-align:left}
 .dirin{margin-left:12px;padding-left:18px;border-left:2px solid var(--line)}
 [data-dropdir].over{outline:2px solid currentColor;outline-offset:2px}
+/* New sets are ready */
+#pop{position:fixed;top:16px;right:16px;z-index:40;display:flex;align-items:stretch;max-width:calc(100vw - 32px);border-radius:10px;box-shadow:0 10px 30px rgb(30 0 8/.3);animation:pop .25s ease-out}
+#pop button{border-radius:0 10px 10px 0;padding:10px 14px}
+#pop .go{display:grid;gap:2px;text-align:left;border-radius:10px 0 0 10px;padding:12px 18px}
+#pop .go span{font-size:14px;opacity:.85}
+@keyframes pop{from{transform:translateY(-12px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#pop{animation:none}}

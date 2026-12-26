@@ -29,6 +29,10 @@ What was decided while Rounds was first built, for whoever works on it next.
 - Grading by words can miss a right answer said another way, so the student can tick a step or count a diagnosis.
 - The six patients were diagnosed blind by a separate Claude, 6 of 6. It then checked the teaching against the 2025 ACC/AHA acute coronary syndromes guideline, the 2024 ADA/EASD consensus on hyperglycemic crises, the 2023 AHA/ASA subarachnoid hemorrhage guideline, the 2026 AHA/ACC pulmonary embolism guideline summary and AAFP and JSCAI reviews of right ventricular infarction. Ten corrections were made. Not looked up, from general knowledge only: levothyroxine dosing, TSH timing and calcium spacing, stopping estrogen, the 3-month course for a clot, the oxygen threshold, and surgical backup for the enema. No clinician has reviewed them.
 
+## New sets
+- Rounds looks for new sets every minute while it is open and shows a note at the top right. Clicking it adds them and reloads. It stays under an open question block.
+- The owner chose no sending step and no replies: Rounds Control posts a set as soon as it passes its second check, and closes the request without a comment.
+
 ## Requests sent from inside the app
 - The student got a 404 on GitHub's page, because the private folder hides itself from anyone not invited. The owner chose sending from inside Rounds instead, and allowed `https://api.github.com` in the security policy for it.
 - The owner makes a fine-grained GitHub key limited to **Issues** on `rounds-private` and gives it to the student privately. Pasted into **Question sets**, it is kept in `meta/sender` on that computer and never in a backup or in this repository. It cannot open lectures or `CODE.txt`. Only keys that begin `github_pat_` are accepted, because the older kind opens everything.
