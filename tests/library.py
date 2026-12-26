@@ -19,7 +19,7 @@ try:
     # open and close, with the keyboard too
     p.click('#db'+bl);assert p.get_attribute('#db'+bl,'aria-expanded')=='false' and not p.locator('main >> text=Renal 1').count();ev('Store.settle()');p.wait_for_timeout(200);p.reload();p.wait_for_selector('#db'+bl);assert p.get_attribute('#db'+bl,'aria-expanded')=='false';p.focus('#db'+bl);p.keyboard.press('Enter');p.wait_for_selector('#db'+k);assert ev('document.activeElement.id')=='db'+bl
     # a folder never goes inside itself
-    ev(f"dirMove('{bl}','{k}')");T('cannot go inside itself');p.locator('div[data-dropdir="'+bl+'"] [data-a=dirEdit]').click();assert not p.locator('#modal #du').count() or 'Kidney' not in p.inner_text('#modal #du');p.fill('#dn','Block 1');p.click('#modal .go');T('Block 1')
+    ev(f"dirMove('{bl}','{k}')");T('cannot go inside itself');p.locator('div[data-dropdir="'+bl+'"] [data-a=dirEdit]').click();assert not p.locator('#modal #du').count() or 'Kidney' not in p.inner_text('#modal #du');p.fill('#dn','Block 1');p.click('#modal .go');p.wait_for_selector('.dirb b:text-is("Block 1")')
     p.locator('div[data-dropdir="'+k+'"] [data-a=dirEdit]').click();p.select_option('#du','');p.click('#modal .go');assert ev(f"S.items['{k}'].up")=='';ev(f"dirMove('{k}','{bl}')")
     p.locator('div[data-dropdir="'+bl+'"] [data-a=dirEdit]').click();p.click('[data-a=dirDel]');T('No files are deleted');p.click('#modal [data-a=yes]');T('Folder deleted');assert ev("Object.keys(S.sources).length")==3 and ev(f"S.items['{k}'].up")=='' and ev(f"S.sources['{src['Heart 1']}'].dir")==''
     p.set_viewport_size({'width':375,'height':667});p.wait_for_timeout(150);assert ev('document.documentElement.scrollWidth-innerWidth')<=0,ev('document.documentElement.scrollWidth')
