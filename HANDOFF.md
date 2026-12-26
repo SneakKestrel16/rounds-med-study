@@ -22,6 +22,10 @@ What was decided while Rounds was first built, for whoever works on it next.
 - Users can ask Claude to change their own copy. Question and app requests go to the private repository, and the owner starts and approves each one.
 - No costs beyond the owner's Claude plan. The plan may not be used to serve someone else's requests automatically, so there is no auto-accept, shared login or shared API key. An auto-accept workflow and a GitHub username link existed briefly and were removed; see the history.
 
+## Rounds Control
+- The owner manages Rounds from a private Claude desktop app, Rounds Control. It runs git, Node and the GitHub CLI in this folder on the owner's computer, and every send or publish is a button the owner presses.
+- It writes `settings.json` (read by `js/owner.js`), runs `tools/rounds.mjs`, and reads the rules in `.claude/commands/make-questions.md`. Keep their names and output wording, or update that app too.
+
 ## Choices worth keeping
 - Questions are written, then answered in a second pass that never sees the key. Mismatches go to "Held back".
 - Choices are shuffled in code, so explanations must never mention letters.
