@@ -24,6 +24,10 @@ const newCode = () => Array.from({length: 5}, () => Array.from({length: 4}, () =
 const core = fs.readFileSync(path.join(ROOT, 'js/core.js'), 'utf8');
 const list = n => Function('return ' + new RegExp(`const ${n}=(\\[.*?\\]);`, 's').exec(core)[1])();
 const SYSTEMS = list('SYSTEMS'), DISCS = list('DISCS');
+// Patients use the same list of questions, exams and tests, and the same checks, as the app.
+const part = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^'use strict';/, '');
+const {FINDINGS, sameDx} = Function(part('js/findings.js') + ';return {FINDINGS, sameDx}')();
+const caseAsks = c => [...FINDINGS, ...(Array.isArray(c.extra) ? c.extra : [])];
 
 // ---------- setup ----------
 function setup() {
@@ -96,7 +100,8 @@ async function read(file) {
 // ---------- checking a set ----------
 const str = x => typeof x === 'string' && x.trim().length > 0;
 function problems(set, base) {
-  const bad = []; if (!str(set.title)) bad.push('The set needs a title.'); if (!Array.isArray(set.questions) || !set.questions.length) return [...bad, 'The set has no questions.']; if (set.questions.length > 60) bad.push('Use at most 60 questions in a set.');
+  const bad = []; if (!str(set.title)) bad.push('The set needs a title.'); set.questions ??= []; set.cases ??= []; if (!Array.isArray(set.questions) || !Array.isArray(set.cases) || !set.questions.length && !set.cases.length) return [...bad, 'The set has no questions or patients.']; if (set.questions.length > 60) bad.push('Use at most 60 questions in a set.'); if (set.cases.length > 20) bad.push('Use at most 20 patients in a set.');
+  set.cases.forEach((c, i) => caseProblems(c).forEach(m => bad.push(`Patient ${i + 1}: ${m}`)));
   set.questions.forEach((q, i) => { const p = m => bad.push(`Question ${i + 1}: ${m}`);
     for (const k of ['stem', 'lead', 'topic', 'best', 'point']) if (!str(q[k])) p(`"${k}" is missing.`); if (!['Step 1', 'Step 2 CK'].includes(q.exam)) p('"exam" must be Step 1 or Step 2 CK.'); if (!SYSTEMS.includes(q.system)) p(`"system" must be one of: ${SYSTEMS.join(', ')}.`); if (!DISCS.includes(q.discipline)) p(`"discipline" must be one of: ${DISCS.join(', ')}.`); if (![1, 2, 3].includes(q.difficulty)) p('"difficulty" must be 1, 2 or 3.');
     if (!Array.isArray(q.choices) || q.choices.length !== 5 || !q.choices.every(str) || new Set(q.choices.map(c => String(c).trim().toLowerCase())).size !== 5) return p('needs 5 different choices.'); if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer > 4) return p('"answer" must be 0 to 4.');
@@ -106,30 +111,51 @@ function problems(set, base) {
     if (q.image) { const f = path.resolve(base, q.image); if (!f.startsWith(WORK + path.sep) || !PICS[path.extname(f).toLowerCase()] || !fs.existsSync(f)) p(`the image ${q.image} was not found in the work folder.`); else if (fs.statSync(f).size > 4e6) p(`the image ${q.image} is over 4 MB.`); } });
   return bad;
 }
+function caseProblems(c) {
+  const bad = [], p = m => bad.push(m), ids = new Set(caseAsks(c).map(f => f.id)), list = k => Array.isArray(c[k]) ? c[k] : [];
+  for (const k of ['title', 'name', 'age', 'setting', 'vitals', 'opening', 'point', 'spec']) if (!str(c[k])) p(`"${k}" is missing.`); if (!['Step 1', 'Step 2 CK'].includes(c.exam)) p('"exam" must be Step 1 or Step 2 CK.'); if (!['M', 'F'].includes(c.sex)) p('"sex" must be M or F.'); if (![1, 2, 3].includes(c.diff)) p('"diff" must be 1, 2 or 3.');
+  if (!c.a || typeof c.a !== 'object' || Array.isArray(c.a)) return [...bad, '"a" must hold the answers.'];
+  for (const [k, v] of Object.entries(c.a)) { if (!ids.has(k)) p(`"a" uses ${k}, which is not in the list.`); if (!str(v)) p(`the answer for ${k} is empty.`); } if (Object.keys(c.a).length < 12) p('needs at least 12 answers of its own.');
+  list('extra').forEach(x => { if (!/^x\d+$/.test(x?.id) || !['h', 'e', 't'].includes(x.k) || !str(x.label) || !str(x.ph) || !str(x.say)) p('each "extra" needs an id like x1, k, label, ph and say.'); });
+  if (list('key').length < 8 || list('key').length > 18) p('"key" needs 8 to 18 points.'); for (const k of [...list('key'), ...list('waste')]) { if (!str(k?.id) || !str(k.why)) p('each "key" and "waste" needs an id and why.'); else for (const i of k.id.split(' ')) if (!ids.has(i)) p(`"${i}" is not in the list.`); }
+  if (list('waste').some(w => str(w?.id) && w.id.includes(' '))) p('each "waste" takes one id.'); if (!str(c.dx?.name) || !Array.isArray(c.dx.also)) return [...bad, '"dx" needs a name and "also".'];
+  if (list('ddx').length < 2) p('"ddx" needs at least 2 others.'); for (const d of list('ddx')) if (!str(d?.name) || !str(d.why)) p('each "ddx" needs a name and why.'); else if (sameDx(d.name, [c.dx.name, ...c.dx.also])) p(`"${d.name}" would be graded as the right diagnosis.`);
+  if (list('plan').length < 2) p('"plan" needs at least 2 steps.'); for (const x of [...list('plan'), ...list('avoid')]) if (!str(x?.t) || !str(x.w) || !str(x.why)) p('each "plan" and "avoid" needs t, w and why.');
+  const names = [c.dx.name, ...c.dx.also].filter(n => str(n) && n.length > 3).map(n => n.toLowerCase()), open = [c.title, c.opening, c.setting].join(' ').toLowerCase(); if (names.some(n => open.includes(n))) p('the title or opening gives the diagnosis away.');
+  return bad;
+}
+const caseKey = ({checked, ...c}) => JSON.stringify(c);
+// Everything a student could find out, without the diagnosis, the key or the plan.
+const caseText = c => `${c.name}, ${c.age}. ${c.setting}\nVital signs: ${c.vitals}\nOpening words: "${c.opening}"\n` + [['Asked', 'h'], ['Examined', 'e'], ['Tested', 't']].map(([h, k]) => `\n${h}:\n` + [...Object.entries(c.a).map(([id, say]) => ({...FINDINGS.find(f => f.id === id), say})), ...(c.extra || [])].filter(f => (f.k || f.id?.[0]) === k).map(f => `- ${f.label} ${f.say}`).join('\n')).join('\n') + '\n\nAnything not listed is normal or "no".';
 const keyOf = q => JSON.stringify([q.stem, q.labs, q.lead, q.choices, q.answer, q.why, q.versus, q.best, q.point, q.image]);
 const digest = async s => Buffer.from(await wc.subtle.digest('SHA-256', new TextEncoder().encode(s))).toString('hex').slice(0, 24);
 async function quiz(f) {
   const set = json(f), bad = problems(set, path.dirname(f)); if (bad.length) stop('Fix these first:\n- ' + bad.join('\n- '));
   for (const q of set.questions) { if (q.checked && q.checked === await digest(keyOf(q))) continue; delete q.checked; const o = [0, 1, 2, 3, 4]; for (let i = 4; i > 0; i--) { const j = randomInt(i + 1); [o[i], o[j]] = [o[j], o[i]]; } const m = a => o.map(i => a[i]); q.choices = m(q.choices); q.why = m(q.why); q.versus = m(q.versus); q.answer = o.indexOf(q.answer); }
-  save(f, set); const todo = set.questions.map((q, i) => [q, i]).filter(([q]) => !q.checked), out = f.replace(/\.json$/, '') + '.quiz.md';
-  fs.writeFileSync(out, `# Blind check\n\nAnswer each question from the question alone.\n\n` + todo.map(([q, i]) => `## Question ${i + 1}\n${q.objective ? `Objective it must test: ${q.objective}\n\n` : ''}${q.stem}\n${(q.labs || []).map(l => `- ${l[0]}: ${l[1]}`).join('\n')}\n${q.image ? `Image: ${path.resolve(path.dirname(f), q.image)}\n` : ''}\n${q.lead}\n\n${q.choices.map((c, k) => `${'ABCDE'[k]}. ${c}`).join('\n')}`).join('\n\n') + '\n');
-  console.log(`${todo.length} to check. Questions without answers: ${out}`);
+  for (const c of set.cases) if (c.checked && c.checked !== await digest(caseKey(c))) delete c.checked;
+  save(f, set); const todo = set.questions.map((q, i) => [q, i]).filter(([q]) => !q.checked), sick = set.cases.map((c, i) => [c, i]).filter(([c]) => !c.checked), out = f.replace(/\.json$/, '') + '.quiz.md';
+  fs.writeFileSync(out, `# Blind check\n\nAnswer each question from the question alone.\n\n` + todo.map(([q, i]) => `## Question ${i + 1}\n${q.objective ? `Objective it must test: ${q.objective}\n\n` : ''}${q.stem}\n${(q.labs || []).map(l => `- ${l[0]}: ${l[1]}`).join('\n')}\n${q.image ? `Image: ${path.resolve(path.dirname(f), q.image)}\n` : ''}\n${q.lead}\n\n${q.choices.map((c, k) => `${'ABCDE'[k]}. ${c}`).join('\n')}`).join('\n\n') + '\n' + sick.map(([c, i]) => `\n## Patient ${i + 1}\n${caseText(c)}\n\nWhat is the single most likely diagnosis?\n`).join(''));
+  console.log(`${todo.length + sick.length} to check. ${sick.length ? 'Questions and patients' : 'Questions'} without answers: ${out}`);
 }
 async function check(f, a) {
   const set = json(f), ans = json(a); if (!Array.isArray(ans)) stop('The answers file must be a list.'); let ok = 0; const held = [];
   for (const [i, q] of set.questions.entries()) { if (q.checked === await digest(keyOf(q))) { ok++; continue; } const r = ans.find(x => Number(x?.n) === i + 1), k = 'ABCDE'.indexOf(String(r?.answer ?? '').trim()[0]?.toUpperCase());
     const why = !r ? 'was not answered' : k !== q.answer ? `the checker chose "${q.choices[k] ?? 'nothing'}", the key says "${q.choices[q.answer]}"` : r.fits === false ? 'does not really test its objective' : str(r.problem) ? r.problem : ''; if (why) { delete q.checked; held.push(`- Question ${i + 1} (${q.topic}): ${why}`); } else { q.checked = await digest(keyOf(q)); ok++; } }
-  save(f, set); console.log(`${ok} of ${set.questions.length} passed.` + (held.length ? `\nFix or remove these, then run quiz and check again:\n${held.join('\n')}` : ' Ready to pack.'));
+  for (const [i, c] of set.cases.entries()) { if (c.checked === await digest(caseKey(c))) { ok++; continue; } const r = ans.find(x => Number(x?.patient) === i + 1);
+    // "same": true may be added only after a second look finds that both names mean one condition.
+    const why = !r ? 'was not answered' : r.same !== true && !sameDx(String(r.dx ?? ''), [c.dx.name, ...c.dx.also]) ? `the checker said "${r.dx}", the key says "${c.dx.name}"` : str(r.problem) ? r.problem : ''; if (why) { delete c.checked; held.push(`- Patient ${i + 1} (${c.title}): ${why}`); } else { c.checked = await digest(caseKey(c)); ok++; } }
+  save(f, set); console.log(`${ok} of ${set.questions.length + set.cases.length} passed.` + (held.length ? `\nFix or remove these, then run quiz and check again:\n${held.join('\n')}` : ' Ready to pack.'));
 }
 async function pack(f) {
   const set = json(f), bad = problems(set, path.dirname(f)); if (bad.length) stop('Fix these first:\n- ' + bad.join('\n- ')); if (!fs.existsSync(CODE)) stop('There is no code yet. Run: node tools/rounds.mjs setup');
   for (const [i, q] of set.questions.entries()) if (q.checked !== await digest(keyOf(q))) stop(`Question ${i + 1} has not passed the blind check, or changed since. Run quiz and check first.`);
+  for (const [i, c] of set.cases.entries()) if (c.checked !== await digest(caseKey(c))) stop(`Patient ${i + 1} has not passed the blind check, or changed since. Run quiz and check first.`);
   const d = new Date(), id = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${randomInt(36 ** 4).toString(36).padStart(4, '0')}`, images = [], names = new Map();
   const questions = set.questions.map(({checked, ...q}) => { if (!q.image) return q; const p = path.resolve(path.dirname(f), q.image); if (!names.has(p)) { names.set(p, 'i' + (names.size + 1)); const e = PICS[path.extname(p).toLowerCase()]; images.push({name: names.get(p), data: `data:image/${e === 'jpg' ? 'jpeg' : e};base64,${fs.readFileSync(p).toString('base64')}`}); } return {...q, image: names.get(p)}; });
   const te = new TextEncoder(), salt = wc.getRandomValues(new Uint8Array(16)), iv = wc.getRandomValues(new Uint8Array(12)), k = await wc.subtle.importKey('raw', te.encode(cleanCode(fs.readFileSync(CODE, 'utf8'))), 'PBKDF2', false, ['deriveKey']), key = await wc.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 300000}, k, {name: 'AES-GCM', length: 256}, false, ['encrypt']);
-  const body = te.encode(JSON.stringify({title: set.title, from: set.from || '', note: set.note || '', section: set.section || '', questions, images})), data = new Uint8Array(await wc.subtle.encrypt({name: 'AES-GCM', iv, additionalData: te.encode(id)}, key, body)); if (data.length > 45e6) stop('This set is over 45 MB. Use fewer or smaller pictures.');
-  const dir = path.join(ROOT, 'packs'), ix = path.join(dir, 'index.json'), all = json(ix); fs.writeFileSync(path.join(dir, id + '.pack'), Buffer.concat([Buffer.from('RNDS1'), salt, iv, data])); all.sets.push({id, n: questions.length}); fs.writeFileSync(ix, JSON.stringify(all) + '\n'); set.sent = id; save(f, set);
-  console.log(`Locked ${questions.length} questions and ${images.length} pictures (${(data.length / 1e6).toFixed(1)} MB).\nAdd exactly these two files: packs/${id}.pack packs/index.json`);
+  const body = te.encode(JSON.stringify({title: set.title, from: set.from || '', note: set.note || '', section: set.section || '', questions, cases: set.cases.map(({checked, ...c}) => c), images})), data = new Uint8Array(await wc.subtle.encrypt({name: 'AES-GCM', iv, additionalData: te.encode(id)}, key, body)); if (data.length > 45e6) stop('This set is over 45 MB. Use fewer or smaller pictures.');
+  const dir = path.join(ROOT, 'packs'), ix = path.join(dir, 'index.json'), all = json(ix); fs.writeFileSync(path.join(dir, id + '.pack'), Buffer.concat([Buffer.from('RNDS1'), salt, iv, data])); all.sets.push({id, n: questions.length, ...(set.cases.length ? {c: set.cases.length} : {})}); fs.writeFileSync(ix, JSON.stringify(all) + '\n'); set.sent = id; save(f, set);
+  console.log(`Locked ${questions.length} questions, ${set.cases.length} patients and ${images.length} pictures (${(data.length / 1e6).toFixed(1)} MB).\nAdd exactly these two files: packs/${id}.pack packs/index.json`);
 }
 const [cmd, ...a] = process.argv.slice(2);
 if (cmd === 'setup') setup();

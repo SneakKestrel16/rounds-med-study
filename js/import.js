@@ -106,7 +106,7 @@ async function keep(name,kind,r){const seen={};r.pics.forEach(p=>seen[p.hash]=(s
  if(!r.units.some(u=>u.text.trim())&&!r.bare.length)throw Error('no readable text or images were found.');
  const id=uid(),saved=[];let fail=0;for(let i=0;i<pics.length&&fail<3;i++){prog(`Saving image ${i+1} of ${pics.length}`,i/pics.length);try{saved.push({id:await Pics.save(pics[i].blob),loc:pics[i].loc})}catch(e){fail++;if(e?.code=='rate_limited')await new Promise(r=>setTimeout(r,4000))}}
  if(fail)say(`${plural(pics.length-saved.length,'image')} could not be saved. The text was kept.`);
- const src={id,name,kind,n:r.units.length,chars:r.units.reduce((a,u)=>a+u.text.length,0),pics:saved,used:{},at:Date.now(),on:true,parts:0};
+ const src={id,name,kind,n:r.units.length,chars:r.units.reduce((a,u)=>a+u.text.length,0),pics:saved,used:{},at:Date.now(),on:true,parts:0,dir:dirAt(T.library.dir)};
  let part=[],len=0;const flush=()=>{if(part.length)Store.put('texts',{id:`${id}-${src.parts++}`,src:id,units:part});part=[];len=0};
  for(const u of r.units){if(len+u.text.length>60000)flush();part.push(u);len+=u.text.length}flush();Text.mem[id]=r.units;Store.put('sources',src);
  if(r.bare.length){src.bare=r.bare.length;Bare[id]=r.bare}T.library.job=null;say(`Added ${name}`);render()}

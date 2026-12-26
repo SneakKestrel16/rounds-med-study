@@ -23,7 +23,15 @@ After a minute or two the site is at `https://YOUR-NAME.github.io/REPOSITORY-NAM
 
 The app opens without internet. Your data is stored in that browser on that computer and is not uploaded. Clearing the browser's site data erases it, so use **Install and export, Download backup** now and then. The backup also moves your work to another computer.
 
+## No Claude needed
+
+The live site is set to run without Claude on the student's side: `"claude": false` in `settings.json`. There is nothing to sign in to and no key. Questions and patients are written and checked ahead on the owner's plan and arrive as locked sets. Six patients come with the app.
+
+Patients answer by themselves. The app compares what the student types with a long list of example phrasings, then replies from the case. It grades the history, exam, tests, diagnosis and plan on the spot. Everything stays on the student's computer.
+
 ## Connect Claude
+
+This part applies only when `"claude"` is `true`.
 
 Most of the app works without this. Writing questions, feedback, the patient simulator and Ask Claude need one of these, chosen under **Install and export**:
 

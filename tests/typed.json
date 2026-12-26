@@ -1,0 +1,602 @@
+[
+{
+"t": "what day did this begin",
+"id": "h.onset"
+},
+{
+"t": "onset?",
+"id": "h.onset"
+},
+{
+"t": "location of pain",
+"id": "h.where"
+},
+{
+"t": "is it in one place or all over",
+"id": "h.where"
+},
+{
+"t": "can you put the feeling into words, throbbing, tight, cramping?",
+"id": "h.quality"
+},
+{
+"t": "how intense is it right now, 10 being the worst",
+"id": "h.severity"
+},
+{
+"t": "does it travel to your neck or groin",
+"id": "h.radiate"
+},
+{
+"t": "radiates?",
+"id": "h.radiate"
+},
+{
+"t": "any change since it began, better or worse",
+"id": "h.course"
+},
+{
+"t": "how long does each episode last and how often",
+"id": "h.course"
+},
+{
+"t": "worse with exertion or lying down?",
+"id": "h.worse"
+},
+{
+"t": "does rest help at all",
+"id": "h.better"
+},
+{
+"t": "relieving factors",
+"id": "h.better"
+},
+{
+"t": "taken anything for it? did it work",
+"id": "h.tried"
+},
+{
+"t": "any prior episodes",
+"id": "h.before"
+},
+{
+"t": "anyone else in the household got the same thing",
+"id": "h.contacts"
+},
+{
+"t": "recent accident or fall down stairs or anything",
+"id": "h.injury"
+},
+{
+"t": "f/c/ns?",
+"id": "h.fever"
+},
+{
+"t": "felt hot or shaky at night",
+"id": "h.fever"
+},
+{
+"t": "unintentional wt loss?",
+"id": "h.weight"
+},
+{
+"t": "hows your apetite been",
+"id": "h.appetite"
+},
+{
+"t": "fatigue?",
+"id": "h.tired"
+},
+{
+"t": "any pressure in ur chest",
+"id": "h.chest"
+},
+{
+"t": "short of breth at all?",
+"id": "h.breath"
+},
+{
+"t": "trouble breathing when you exercise or at rest",
+"id": "h.breath"
+},
+{
+"t": "do you have to sit up to sleep because of your breathing",
+"id": "h.flat"
+},
+{
+"t": "cough? productive?",
+"id": "h.cough"
+},
+{
+"t": "any bloody sputum",
+"id": "h.hemoptysis"
+},
+{
+"t": "wheezy at all?",
+"id": "h.wheeze"
+},
+{
+"t": "heart skipping beats or going really fast",
+"id": "h.palp"
+},
+{
+"t": "dizzy when you stand up, or have you collapsed",
+"id": "h.faint"
+},
+{
+"t": "sweaty with the pain?",
+"id": "h.sweat"
+},
+{
+"t": "LE edema?",
+"id": "h.swelling"
+},
+{
+"t": "are your legs swelling up by the end of the day",
+"id": "h.swelling"
+},
+{
+"t": "one leg hurting more than the other, behind the knee?",
+"id": "h.legpain"
+},
+{
+"t": "nauseous? vomitting?",
+"id": "h.nausea"
+},
+{
+"t": "was there blood when you vomited",
+"id": "h.vomitblood"
+},
+{
+"t": "BMs normal?",
+"id": "h.bowels"
+},
+{
+"t": "passing gas and stool ok",
+"id": "h.bowels"
+},
+{
+"t": "BRBPR or black tarry stools",
+"id": "h.bloodstool"
+},
+{
+"t": "any trouble getting solids or liquids down",
+"id": "h.swallow"
+},
+{
+"t": "GERD sx?",
+"id": "h.swallow"
+},
+{
+"t": "have you gotten yellow or had itching and dark urine",
+"id": "h.jaundice"
+},
+{
+"t": "burning w/ urination",
+"id": "h.urine"
+},
+{
+"t": "having to go urgently or feeling like you can't empty your bladder",
+"id": "h.urine"
+},
+{
+"t": "ever see blood when you pee",
+"id": "h.bloodurine"
+},
+{
+"t": "getting up at night to pee a lot? super thirsty?",
+"id": "h.polyuria"
+},
+{
+"t": "vaginal or penile discharge",
+"id": "h.discharge"
+},
+{
+"t": "any headaches recently",
+"id": "h.headache"
+},
+{
+"t": "stiff neck?",
+"id": "h.neck"
+},
+{
+"t": "vision changes",
+"id": "h.vision"
+},
+{
+"t": "any change in hearing, ear pain",
+"id": "h.hearing"
+},
+{
+"t": "URI sx?",
+"id": "h.throat"
+},
+{
+"t": "throat hurting?",
+"id": "h.throat"
+},
+{
+"t": "when you say dizzy do you mean spinning",
+"id": "h.dizzy"
+},
+{
+"t": "any trouble lifting your arm or moving your leg",
+"id": "h.weak"
+},
+{
+"t": "paresthesias?",
+"id": "h.numb"
+},
+{
+"t": "any trouble getting your words out",
+"id": "h.speech"
+},
+{
+"t": "hx of seizures or epilepsy",
+"id": "h.seizure"
+},
+{
+"t": "have you felt confused or foggy",
+"id": "h.memory"
+},
+{
+"t": "swollen or painful joints",
+"id": "h.joints"
+},
+{
+"t": "LBP?",
+"id": "h.back"
+},
+{
+"t": "any skin issues, rash or sores that wont heal",
+"id": "h.rash"
+},
+{
+"t": "easy bruising?",
+"id": "h.bruise"
+},
+{
+"t": "always cold or always hot compared to other ppl",
+"id": "h.cold"
+},
+{
+"t": "feeling sad or hopeless the past 2 weeks",
+"id": "h.mood"
+},
+{
+"t": "been stressed or nervous a lot",
+"id": "h.anxiety"
+},
+{
+"t": "any thoughts of harming yourself",
+"id": "h.suicide"
+},
+{
+"t": "seeing or hearing things that arent there",
+"id": "h.voices"
+},
+{
+"t": "sleeping okay?",
+"id": "h.sleep"
+},
+{
+"t": "do you snore or wake up tired",
+"id": "h.sleep"
+},
+{
+"t": "are your periods normal, first day of the last one?",
+"id": "h.period"
+},
+{
+"t": "any bleeding from the vagina that isnt your period",
+"id": "h.bleedvag"
+},
+{
+"t": "could u be pregnant",
+"id": "h.pregnant"
+},
+{
+"t": "OB hx, any kids?",
+"id": "h.pregnant"
+},
+{
+"t": "birth control?",
+"id": "h.contracept"
+},
+{
+"t": "sexualy active? condoms?",
+"id": "h.sex"
+},
+{
+"t": "how many sexual partners in the last year",
+"id": "h.sex"
+},
+{
+"t": "do you see a doctor for anything regularly",
+"id": "h.pmh"
+},
+{
+"t": "any medical hx, HTN DM asthma",
+"id": "h.pmh"
+},
+{
+"t": "any surgeries",
+"id": "h.surgery"
+},
+{
+"t": "been hospitalized before?",
+"id": "h.surgery"
+},
+{
+"t": "taking any medicines or vitamins right now",
+"id": "h.meds"
+},
+{
+"t": "current rx?",
+"id": "h.meds"
+},
+{
+"t": "allergies to meds or food",
+"id": "h.allergy"
+},
+{
+"t": "immunizations UTD?",
+"id": "h.vaccine"
+},
+{
+"t": "fam hx of heart attacks, stroke or cancer",
+"id": "h.family"
+},
+{
+"t": "are your mom and dad healthy",
+"id": "h.family"
+},
+{
+"t": "smoker?",
+"id": "h.smoke"
+},
+{
+"t": "have you ever smoked or vaped, ppd?",
+"id": "h.smoke"
+},
+{
+"t": "alcohol?",
+"id": "h.alcohol"
+},
+{
+"t": "any marijuana or illicits",
+"id": "h.drugs"
+},
+{
+"t": "living situation, feel safe at home?",
+"id": "h.home"
+},
+{
+"t": "recent travel or long periods of sitting",
+"id": "h.travel"
+},
+{
+"t": "any pets or insect bites lately",
+"id": "h.animals"
+},
+{
+"t": "hows your diet, do you drink much coffee or soda",
+"id": "h.diet"
+},
+{
+"t": "how is this impacting your day to day, able to go to work?",
+"id": "h.function"
+},
+{
+"t": "any concerns or questions for me, what scares you most",
+"id": "h.worry"
+},
+{
+"t": "what were you hoping we'd figure out today, any specific fear about it",
+"id": "h.worry"
+},
+{
+"t": "cigarettes or street drugs?",
+"id": "h.smoke h.drugs"
+},
+{
+"t": "any weight loss or change in appetite",
+"id": "h.weight h.appetite"
+},
+{
+"t": "fevers? losing weight?",
+"id": "h.fever h.weight"
+},
+{
+"t": "tummy pain or nausea with it?",
+"id": "h.nausea h.belly"
+},
+{
+"t": "numbness or weakness anywhere",
+"id": "h.numb h.weak"
+},
+{
+"t": "better or worse with anything?",
+"id": "h.worse h.better"
+},
+{
+"t": "where does it hurt and does it move anywhere",
+"id": "h.where h.radiate"
+},
+{
+"t": "any health problems for you or your family",
+"id": "h.family h.pmh"
+},
+{
+"t": "palpitations or passing out?",
+"id": "h.palp h.faint"
+},
+{
+"t": "cough or wheeze?",
+"id": "h.cough h.wheeze"
+},
+{
+"t": "pain or blood when you pee?",
+"id": "h.urine h.bloodurine"
+},
+{
+"t": "headache or blurred vision?",
+"id": "h.headache h.vision"
+},
+{
+"t": "whats your job, and do you live alone",
+"id": "h.job h.home"
+},
+{
+"t": "hows your mood and are you sleeping",
+"id": "h.mood h.sleep"
+},
+{
+"t": "general inspection of the pt",
+"id": "e.general"
+},
+{
+"t": "can i get repeat vitals",
+"id": "e.vitals"
+},
+{
+"t": "BP both arms to r/o dissection",
+"id": "e.bpboth"
+},
+{
+"t": "pupils equal round reactive?",
+"id": "e.eyes"
+},
+{
+"t": "look inside the mouth, are mucous membranes dry",
+"id": "e.mouth"
+},
+{
+"t": "feel for LAD",
+"id": "e.nodes"
+},
+{
+"t": "check the thyroid for nodules",
+"id": "e.thyroid"
+},
+{
+"t": "look at jugular veins at 45 deg",
+"id": "e.jvp"
+},
+{
+"t": "kernigs and brudzinskis",
+"id": "e.neckflex"
+},
+{
+"t": "listen to heart sounds S1 S2",
+"id": "e.heart"
+},
+{
+"t": "ausculate the lungs",
+"id": "e.lungs"
+},
+{
+"t": "listen for bowel sounds in all 4 quadrants",
+"id": "e.abdinspect"
+},
+{
+"t": "light and deep palpation of abdomen",
+"id": "e.abd"
+},
+{
+"t": "murphys",
+"id": "e.murphy"
+},
+{
+"t": "rovsing sign, is mcburney tender",
+"id": "e.appendix"
+},
+{
+"t": "percuss the flanks for kidney tenderness",
+"id": "e.cva"
+},
+{
+"t": "rectal w/ guaiac",
+"id": "e.rectal"
+},
+{
+"t": "check calves and ankles for swelling",
+"id": "e.legs"
+},
+{
+"t": "check skin turgor",
+"id": "e.skin"
+},
+{
+"t": "oriented to person place and time?",
+"id": "e.mental"
+},
+{
+"t": "cranial nerve exam",
+"id": "e.cn"
+},
+{
+"t": "muscle strength upper and lower ext",
+"id": "e.motor"
+},
+{
+"t": "gait and romberg",
+"id": "e.coord"
+},
+{
+"t": "listen to heart and lungs",
+"id": "e.heart e.lungs"
+},
+{
+"t": "EKG",
+"id": "t.ecg"
+},
+{
+"t": "troponins now",
+"id": "t.trop"
+},
+{
+"t": "CBC",
+"id": "t.cbc"
+},
+{
+"t": "chem 7",
+"id": "t.bmp"
+},
+{
+"t": "d dimer",
+"id": "t.dimer"
+},
+{
+"t": "preg test",
+"id": "t.hcg"
+},
+{
+"t": "dip the urine",
+"id": "t.ua"
+},
+{
+"t": "serum BHB",
+"id": "t.ketone"
+},
+{
+"t": "CT brain without contrast",
+"id": "t.cthead"
+},
+{
+"t": "CT PE protocol",
+"id": "t.cta"
+},
+{
+"t": "US abdomen",
+"id": "t.usabd"
+},
+{
+"t": "thyroid function, TSH and T4",
+"id": "t.tsh"
+},
+{
+"t": "echo",
+"id": "t.echo"
+}
+]
