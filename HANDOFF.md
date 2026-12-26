@@ -29,6 +29,10 @@ What was decided while Rounds was first built, for whoever works on it next.
 - Grading by words can miss a right answer said another way, so the student can tick a step or count a diagnosis.
 - The six patients were diagnosed blind by a separate Claude, 6 of 6. It then checked the teaching against the 2025 ACC/AHA acute coronary syndromes guideline, the 2024 ADA/EASD consensus on hyperglycemic crises, the 2023 AHA/ASA subarachnoid hemorrhage guideline, the 2026 AHA/ACC pulmonary embolism guideline summary and AAFP and JSCAI reviews of right ventricular infarction. Ten corrections were made. Not looked up, from general knowledge only: levothyroxine dosing, TSH timing and calcium spacing, stopping estrogen, the 3-month course for a clot, the oxygen threshold, and surgical backup for the enema. No clinician has reviewed them.
 
+## Appearance
+- The student changes their own look under **Appearance**: colors, light or dark, size, font, spacing, menu side, menu order, hidden pages, opening page and the question screen. It is kept in `P.look` on their computer. The owner's hidden pages in `settings.json` still come first.
+- Picked colors are lightened or darkened until the words on them can be read.
+
 ## New sets
 - Rounds looks for new sets every minute while it is open and shows a note at the top right. Clicking it adds them and reloads. It stays under an open question block.
 - The owner chose no sending step and no replies: Rounds Control posts a set as soon as it passes its second check, and closes the request without a comment.

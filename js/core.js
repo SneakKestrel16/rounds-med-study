@@ -99,14 +99,14 @@ function sure(title,text,label,fn){confirmFn=fn;modal(html`<h2>${title}</h2><p>$
 
 // ---------- views and actions ----------
 const V={},A={},After={},T={}; // views, actions, after-render hooks, per-view temporary state
-const NAV=[['today','Today'],['practice','Question bank'],['objectives','Objectives'],['library','Library'],['cards','Flashcards'],['misses','Missed questions'],['plan','Study plan'],['assist','Ask Claude'],0,'Practice',['drills','Drugs and bugs'],['ecg','ECG'],['acidbase','Acid-base'],['patient','Patient simulator'],['present','Case presentation'],0,'Career',['papers','Literature'],['rotations','Rotation log'],['programs','Residency programs'],0,'App',['backup','Install and export']];
+const NAV=[['today','Today'],['practice','Question bank'],['objectives','Objectives'],['library','Library'],['cards','Flashcards'],['misses','Missed questions'],['plan','Study plan'],['assist','Ask Claude'],0,'Practice',['drills','Drugs and bugs'],['ecg','ECG'],['acidbase','Acid-base'],['patient','Patient simulator'],['present','Case presentation'],0,'Career',['papers','Literature'],['rotations','Rotation log'],['programs','Residency programs'],0,'App',['look','Appearance'],['backup','Install and export']];
 let view='today';
 const go=v=>{if(location.hash.slice(1)==v)render();else location.hash=v};
 function nav(){const due=Object.values(S.cards).filter(c=>c.due<=day()).length,n={cards:due,library:Object.keys(S.sources).length,sets:SITE?Packs.fresh().length:0};
- $('#nav').innerHTML=html`<b>Rounds</b>${Owner.menu().map(x=>!x?'':typeof x=='string'?html`<small>${x}</small>`:html`<a href="#${x[0]}" ${raw(view==x[0]?'aria-current="page"':'')}>${x[1]}${n[x[0]]?html`<i>${n[x[0]]}</i>`:''}</a>`)}`;const c=$('#nav [aria-current]');if(c&&innerWidth<=900)$('#nav').scrollLeft=c.offsetLeft-80}
+ $('#nav').innerHTML=html`<b>Rounds</b>${myMenu().map(x=>!x?'':typeof x=='string'?html`<small>${x}</small>`:html`<a href="#${x[0]}" ${raw(view==x[0]?'aria-current="page"':'')}>${x[1]}${n[x[0]]?html`<i>${n[x[0]]}</i>`:''}</a>`)}`;const c=$('#nav [aria-current]');if(c&&innerWidth<=900)$('#nav').scrollLeft=c.offsetLeft-80}
 function render(){const m=$('#main'),keep=document.activeElement?.id,pos=keep&&document.activeElement.selectionStart;m.innerHTML=val(V[view]());nav();After[view]?.();Pics.warm(m);
  if(keep){const e=document.getElementById(keep);if(e&&m.contains(e)){e.focus({preventScroll:true});try{e.setSelectionRange(pos,pos)}catch(x){}}}}
-function route(){const v=location.hash.slice(1);view=V[v]?v:'today';render();scrollTo(0,0)}
+function route(){const v=location.hash.slice(1);view=V[v]?v:v?'today':startPage();render();scrollTo(0,0)}
 const hero=(t,p,x)=>html`<section class="paper hero"><h1>${t}</h1>${p?html`<p>${p}</p>`:''}${x}</section>`;
 A.close=closeModal;A.yes=()=>{const f=confirmFn;closeModal();f?.()};A.go=(e,b)=>go(b.dataset.v);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){if(b.tagName!='INPUT'&&b.tagName!='LABEL')e.preventDefault();f(e,b)}});

@@ -4,8 +4,6 @@
 T.assist={turns:[],busy:false,req:{t:'',d:''}};
 const REPO=(()=>{const m=/^([\w-]+)\.github\.io$/.exec(location.hostname),r=location.pathname.split('/')[1];return m?`${m[1]}/${r&&!r.includes('.')?r:m[1]+'.github.io'}`:''})();
 const hexOK=h=>/^#[0-9a-f]{6}$/i.test(h||''),lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},contrast=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
-function applyLook(){let e=$('#look');if(!e){e=document.createElement('style');e.id='look';document.head.append(e)}const k=P.look||{},mix=(h,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
- e.textContent=(hexOK(k.header)?`:root{--paper:${k.header};--grid:${mix(k.header,.93)};--grid2:${mix(k.header,.84)}}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:${mix(k.header,.17)};--grid:${mix(k.header,.27)};--grid2:${mix(k.header,.42)}}}:root[data-theme=dark]{--paper:${mix(k.header,.17)};--grid:${mix(k.header,.27)};--grid2:${mix(k.header,.42)}}`:'')+(hexOK(k.exam)?`#exam{--bar:${k.exam};--btn:${k.exam}}#exam.rev{--bar:${mix(k.exam,.7)};--btn:${k.exam}}`:'')}
 const str=(v,n=4000)=>typeof v=='string'?v.trim().slice(0,n):'',num=(v,a,b)=>Number.isFinite(+v)?Math.max(a,Math.min(b,Math.round(+v))):null,arr=v=>Array.isArray(v)?v:[],isDay=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')&&day(fromDay(s))==s;
 // Each action returns a line saying what it did, or throws a line saying why it could not. keep() remembers the earlier version for Undo.
 const ACT={
