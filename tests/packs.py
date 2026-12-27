@@ -80,15 +80,23 @@ with sync_playwright() as pw:
     st['code']=500;p.fill('#rso','keep me');p.click('[data-a=rsSend]');p.wait_for_selector('text=could not take it');assert p.input_value('#rso')=='keep me' and len(sent)==1;st['code']=200
     ev("location.hash='sets'");p.click('[data-a=rsKind][data-v=Questions]');p.fill('#rst','Heart');p.fill('#rsn','17');p.fill('#rso','');p.click('[data-a=rsSend]');p.wait_for_selector('text=Questions: Heart');assert '**Questions:** 17' in sent[-1]['body']
     # uploaded files go to the owner with a second key, into folders named like the blocks and weeks
-    K2='github_pat_'+'Z9y8X7w6_'*5;put=[];fx={'code':201,'taken':set()}
+    K2='github_pat_'+'Z9y8X7w6_'*5;put=[];bk={};bkn=[];fx={'code':201,'taken':set()}
     def files2(r):
         import base64
         from urllib.parse import unquote
         q=r.request;h={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}
         if q.method=='OPTIONS':return r.fulfill(status=204,headers=h)
         if q.headers['authorization']!='Bearer '+K2:return r.fulfill(status=404,headers=h,json={})
+        path=unquote(q.url.split('/contents/')[1].split('?')[0])
+        if path.startswith('.backup'):
+            if fx.get('down'):return r.fulfill(status=fx['down'],headers=h,json={})
+            if q.method=='PUT':
+                j=q.post_data_json;old=bk.get(path)
+                if old and j.get('sha')!=old[1]:return r.fulfill(status=422,headers=h,json={})
+                bk[path]=(base64.b64decode(j['content']),'s%d'%len(bkn));bkn.append(path);return r.fulfill(status=201,headers=h,json={})
+            if path in bk:assert 'raw' in q.headers['accept'];return r.fulfill(headers=h,body=bk[path][0])
+            l=[{'name':k[len(path)+1:],'path':k,'sha':v[1]} for k,v in bk.items() if k.startswith(path+'/') and '/' not in k[len(path)+1:]];return r.fulfill(headers=h,json=l) if l else r.fulfill(status=404,headers=h,json={})
         if q.method=='GET':return r.fulfill(headers=h,json={'name':'README.md'})
-        path=unquote(q.url.split('/contents/')[1])
         if fx['code']!=201:return r.fulfill(status=fx['code'],headers=h,json={})
         if path in fx['taken']:return r.fulfill(status=422,headers=h,json={})
         fx['taken'].add(path);put.append((path,base64.b64decode(q.post_data_json['content'])));r.fulfill(status=201,headers=h,json={})
@@ -105,6 +113,16 @@ with sync_playwright() as pw:
     p.uncheck('#shon');p.set_input_files('#lf',HERE+'/files/Endocrine notes.docx');wf("Object.keys(S.sources).length==4");p.wait_for_timeout(300);assert len(put)==3;p.check('#shon');fx['code']=404;p.click('[data-a=shareAll]');p.wait_for_selector('text=no longer works');fx['code']=201;p.click('[data-a=shareAll]');wf("Object.values(S.sources).every(s=>s.sent?.path)");assert len(put)==4
     assert ev("['CON','a/b:c','..','x. ','','\u202egnp'].map(safeName)")==['CON_','a b c','File','x','File','gnp']
     r=ev("(()=>{T.sets.kind='Questions';T.sets.wk='wk';T.sets.src=[Object.keys(S.sources)[1]];return askText()})()");assert '**Place:** Block 2: Renal? / Renal week' in r and '**Files:** Block 2 Renal/Renal week/Endocrine notes.docx' in r,r;ev("Object.assign(T.sets,{wk:'',src:[]})");errs[:]=[e for e in errs if ' 404' not in e and ' 422' not in e];ev("location.hash='sets'")
+    # progress saves itself, only when something changed, and comes back in an empty browser with files, pictures and settings
+    import gzip
+    wf('!Saves.busy&&Saves.me.at>0');dev=ev('Saves.me.dev');m=json.loads(gzip.decompress(bk[f'.backup/{dev}.json.gz'][0]));assert len(m['questions'])==ev('bank().length') and 'github_pat' not in json.dumps(m) and CODE.replace('-','') not in json.dumps(m);assert f'.backup/{dev}-pics.json.gz' in bk
+    ev('Saves.save()');wf('!Saves.busy');n0=len(bkn);ev('Saves.save()');wf('!Saves.busy');assert len(bkn)==n0,bkn[n0:];ev("Store.put('questions',{...bank()[0],mynote:'hello'})");ev("location.hash='backup'");p.wait_for_selector('[data-a=svNow]');p.click('[data-a=svNow]');p.wait_for_selector('text=Progress saved just now');assert bkn[n0:]==[f'.backup/{dev}.json.gz',f'.backup/{dev}.json'];shot('pk10')
+    ev("Store.put('questions',{...bank()[0],mynote:'x'})");fx['down']=500;p.click('[data-a=svNow]');p.wait_for_selector('text=It will try again');fx['down']=0;p.click('[data-a=svNow]');wf("!Saves.busy&&!Saves.err");assert ev('Saves.tick()')is None
+    c2=b.new_context(viewport={'width':1360,'height':900},service_workers='block');c2.route(H+'**',files);c2.route('https://api.github.com/**',api);c2.route('https://api.github.com/repos/tester/rounds-files/**',files2);p2=c2.new_page();e2=p2.evaluate;p2.on('pageerror',lambda e:errs.append(str(e)));p2.goto(H+'#sets');p2.wait_for_selector('#pkc');p2.fill('#pkc',f'{CODE} {K2}');p2.press('#pkc','Enter');p2.wait_for_selector('[data-a=fkeyForget]');p2.wait_for_timeout(500);assert e2('Saves.me.dev')!=dev and len([k for k in bk if k.endswith('.json')])==1 # an empty browser saves nothing
+    e2("location.hash='backup'");p2.click('text=Bring back a save');p2.click('[data-a=svBack]');p2.click('#modal [data-a=yes]');p2.wait_for_selector('text=restored');p2.wait_for_timeout(300)
+    same='[bank().length,allLogs().length,Object.keys(S.sources).length,Object.keys(S.items).length,bank().find(q=>q.mynote)?.mynote]';assert e2(same)==ev(same),(e2(same),ev(same));assert e2("Promise.all(Object.keys(S.sources).map(i=>Text.get(i).then(u=>u[0].text.length>10))).then(l=>l.every(x=>x))") and e2("Promise.all(bank().filter(q=>q.pic).map(q=>Pics.blob(q.pic))).then(l=>l.length>0&&l.every(x=>x&&x.size>100))")
+    e2('Store.settle()');p2.wait_for_timeout(200);p2.reload();p2.wait_for_selector('#nav a');assert e2(same)==ev(same);p2.close();errs[:]=[e for e in errs if ' 500' not in e and ' 404' not in e and ' 422' not in e]
+    ev("location.hash='sets'")
     ev('Store.settle()');p.wait_for_timeout(200);p.reload();p.wait_for_selector('[data-a=rsSend]');ev("location.hash='backup'")
     with p.expect_download() as d:p.click('[data-a=bkOut]')
     assert 'github_pat' not in open(d.value.path(),encoding='utf8').read();ev("location.hash='sets'");i0=ev('Object.keys(P.packInfo)[0]');p.select_option('#sp'+i0,'wk');assert ev(f"bank().filter(q=>q.id.startsWith('p{i0}-')).every(q=>q.pl[0]=='wk')");ev("location.hash='sets'");p.click('[data-a=keyForget]');p.wait_for_selector('[data-a=rsText]')
