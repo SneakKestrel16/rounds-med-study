@@ -162,3 +162,13 @@ button.mark{min-height:32px}button.mark:hover{filter:brightness(1.15)}.mark.off{
 .lksw[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
 .lkm{min-height:36px;min-width:36px;padding:0}
 .lkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px 40px;align-items:start}
+/* Files, blocks and weeks */
+.pill.anki{background:var(--okbg);color:var(--ok);font-weight:700}
+.ftag{min-height:28px;padding:1px 9px;border-radius:14px;font-size:14px}.ftag[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.blk{font:600 19px var(--head)}.frow{align-items:flex-start}
+.pickbar{position:sticky;top:8px;z-index:10;box-shadow:0 6px 20px rgb(30 0 8/.16)}
+.hit{outline:2px solid var(--ok);outline-offset:6px;border-radius:4px}
+.pks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:22px 32px;align-items:start}.pks>div{display:grid;gap:2px}
+.pk{min-height:32px}.pk.sub{padding-left:26px}.pk.zero span{color:var(--mute)}.pk2{columns:2 170px;column-gap:20px}.pk2 .pk{break-inside:avoid}
+button.small{min-height:32px;font-size:14px}
+.list>p{max-width:none}

@@ -68,6 +68,7 @@ with sync_playwright() as pw:
     def api(r):
         q=r.request;h={'access-control-allow-origin':'*','access-control-allow-headers':'*'}
         if q.method=='OPTIONS':return r.fulfill(status=204,headers=h)
+        if '/rounds-files/' in q.url:return r.fulfill(status=404,headers=h,json={})
         assert q.headers['authorization']=='Bearer '+K and '/repos/tester/rounds-private/issues' in q.url,q.url
         if st['code']!=200:return r.fulfill(status=st['code'],headers=h,json={})
         if q.method=='POST':sent.append(q.post_data_json);box.insert(0,{'title':sent[-1]['title'],'state':'open','created_at':'2026-12-26T10:00:00Z','url':'u%d'%(9+len(sent))});return r.fulfill(status=201,headers=h,json={'number':1})
@@ -78,9 +79,37 @@ with sync_playwright() as pw:
     p.wait_for_selector('text=Ready <b>now</b>');p.fill('#rso','Bigger <text>');p.click('[data-a=rsSend]');p.wait_for_selector('text=App change: Bigger <text>');assert sent==[{'title':'App change: Bigger <text>','body':'Bigger <text>'}] and p.input_value('#rso')=='';shot('pk7')
     st['code']=500;p.fill('#rso','keep me');p.click('[data-a=rsSend]');p.wait_for_selector('text=could not take it');assert p.input_value('#rso')=='keep me' and len(sent)==1;st['code']=200
     ev("location.hash='sets'");p.click('[data-a=rsKind][data-v=Questions]');p.fill('#rst','Heart');p.fill('#rsn','17');p.fill('#rso','');p.click('[data-a=rsSend]');p.wait_for_selector('text=Questions: Heart');assert '**Questions:** 17' in sent[-1]['body']
+    # uploaded files go to the owner with a second key, into folders named like the blocks and weeks
+    K2='github_pat_'+'Z9y8X7w6_'*5;put=[];fx={'code':201,'taken':set()}
+    def files2(r):
+        import base64
+        from urllib.parse import unquote
+        q=r.request;h={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}
+        if q.method=='OPTIONS':return r.fulfill(status=204,headers=h)
+        if q.headers['authorization']!='Bearer '+K2:return r.fulfill(status=404,headers=h,json={})
+        if q.method=='GET':return r.fulfill(headers=h,json={'name':'README.md'})
+        path=unquote(q.url.split('/contents/')[1])
+        if fx['code']!=201:return r.fulfill(status=fx['code'],headers=h,json={})
+        if path in fx['taken']:return r.fulfill(status=422,headers=h,json={})
+        fx['taken'].add(path);put.append((path,base64.b64decode(q.post_data_json['content'])));r.fulfill(status=201,headers=h,json={})
+    c.route('https://api.github.com/repos/tester/rounds-files/**',files2)
+    def wf(x):
+        for _ in range(100):
+            if ev(x):return
+            p.wait_for_timeout(60)
+        raise Exception(x)
+    ev("()=>{Store.put('items',{id:'bk',kind:'dir',t:'block',name:'Block 2: Renal?',up:'',open:true,at:1});Store.put('items',{...S.items.wk,up:'bk'})}");ev("location.hash='library'");p.wait_for_selector('.drop');assert not p.locator('#shl').count();p.set_input_files('#lf',HERE+'/files/Endocrine notes.docx');p.wait_for_selector('text=Added Endocrine');assert put==[]
+    assert ev(f"Mail.save('{K2}')") and ev('[Share.key.length>20,Mail.key.length>20,Share.key!=Mail.key]')==[True]*3;p.wait_for_selector('#shon');p.click('[data-a=shareAll]');wf("Object.values(S.sources)[0].sent");assert put[0][0]=='Endocrine notes.md' and b'Original file: Endocrine notes.docx' in put[0][1],put
+    p.select_option('#ldir','wk');p.set_input_files('#lf',HERE+'/files/Endocrine notes.docx');wf("Object.values(S.sources).filter(s=>s.sent).length==2");assert put[1]==('Block 2 Renal/Renal week/Endocrine notes.docx',open(HERE+'/files/Endocrine notes.docx','rb').read());shot('pk9')
+    p.set_input_files('#lf',HERE+'/files/Endocrine notes.docx');wf("Object.values(S.sources).filter(s=>s.sent).length==3");assert re.fullmatch(r'Block 2 Renal/Renal week/Endocrine notes \(\w{4}\)\.docx',put[2][0]),put[2][0]
+    p.uncheck('#shon');p.set_input_files('#lf',HERE+'/files/Endocrine notes.docx');wf("Object.keys(S.sources).length==4");p.wait_for_timeout(300);assert len(put)==3;p.check('#shon');fx['code']=404;p.click('[data-a=shareAll]');p.wait_for_selector('text=no longer works');fx['code']=201;p.click('[data-a=shareAll]');wf("Object.values(S.sources).every(s=>s.sent?.path)");assert len(put)==4
+    assert ev("['CON','a/b:c','..','x. ','','\u202egnp'].map(safeName)")==['CON_','a b c','File','x','File','gnp']
+    r=ev("(()=>{T.sets.kind='Questions';T.sets.wk='wk';T.sets.src=[Object.keys(S.sources)[1]];return askText()})()");assert '**Place:** Block 2: Renal? / Renal week' in r and '**Files:** Block 2 Renal/Renal week/Endocrine notes.docx' in r,r;ev("Object.assign(T.sets,{wk:'',src:[]})");errs[:]=[e for e in errs if ' 404' not in e and ' 422' not in e];ev("location.hash='sets'")
     ev('Store.settle()');p.wait_for_timeout(200);p.reload();p.wait_for_selector('[data-a=rsSend]');ev("location.hash='backup'")
     with p.expect_download() as d:p.click('[data-a=bkOut]')
-    assert 'github_pat' not in open(d.value.path(),encoding='utf8').read();ev("location.hash='sets'");p.click('[data-a=keyForget]');p.wait_for_selector('[data-a=rsText]')
-    errs[:]=[e for e in errs if ' 401' not in e and ' 500' not in e];p.set_viewport_size({'width':375,'height':667});ev("location.hash='sets'");p.wait_for_timeout(150);assert ev('document.documentElement.scrollWidth-innerWidth')<=0
+    assert 'github_pat' not in open(d.value.path(),encoding='utf8').read();ev("location.hash='sets'");i0=ev('Object.keys(P.packInfo)[0]');p.select_option('#sp'+i0,'wk');assert ev(f"bank().filter(q=>q.id.startsWith('p{i0}-')).every(q=>q.pl[0]=='wk')");ev("location.hash='sets'");p.click('[data-a=keyForget]');p.wait_for_selector('[data-a=rsText]')
+    errs[:]=[e for e in errs if ' 401' not in e and ' 500' not in e and ' 404' not in e];p.set_viewport_size({'width':375,'height':667});ev("location.hash='sets'");p.wait_for_timeout(150);assert ev('document.documentElement.scrollWidth-innerWidth')<=0
+    # a set that names its place lands there
+    dump({**S,'title':'Placed','place':'block 2: renal? / Renal week','questions':[q(1)]});tool('quiz',f);answers();tool('check',f,W+'a.json');tool('pack',f);ev('Packs.check()');p.wait_for_selector('#pop');ev("A.setAdd(null,{dataset:{}})");wf("Object.values(P.packInfo).some(x=>x.t=='Placed')");assert ev("bank().filter(q=>q.pl?.[0]=='wk'&&q.from.startsWith('Placed')).length")==1
     print('ERR',errs);b.close()
 shutil.rmtree(T,ignore_errors=True)

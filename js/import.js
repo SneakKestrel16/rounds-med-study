@@ -90,26 +90,26 @@ async function addFiles(files){if(T.library.job)return say('Finish the current f
  for(const f of files){const x=ext(f.name);try{prog('Opening '+f.name,0);
    if(MIME[x]||f.type.startsWith('image/')){const p=await picture(f,60);if(!p)throw Error('That picture could not be read.');shots.push({name:f.name,...p});continue}
    let r;if(x=='pptx')r=await readPptx(f,prog,T.library.pics);else if(x=='pdf')r=await readPdf(f,prog,T.library.pics);else if(x=='docx')r=await readDocx(f,prog,T.library.pics);
-   else if(x=='apkg'||x=='colpkg'){const deck=await openAnki(f,prog);T.library.job=null;render();await pickNotes(f.name,deck);continue}
+   else if(x=='apkg'||x=='colpkg'){const deck=await openAnki(f,prog);T.library.job=null;render();await pickNotes(f,deck);continue}
    else if(['txt','md','csv','tsv','html','htm'].includes(x))r=await readText(f);
    else throw Error(x=='ppt'?'Old .ppt files cannot be read. Save it as .pptx or PDF.':x=='key'?'Export this Keynote file as PowerPoint or PDF first.':x=='doc'?'Save this file as .docx or PDF first.':'This file type is not supported. Use .pptx, .pdf, .docx, .apkg, .txt, .csv or an image.');
-   await keep(f.name.replace(/\.[^.]+$/,''),guess(f.name),r)}catch(e){T.library.job=null;render();say(f.name+': '+(e.message||'could not be read'))}}
+   await keep(f.name.replace(/\.[^.]+$/,''),guess(f.name),r,{file:f})}catch(e){T.library.job=null;render();say(f.name+': '+(e.message||'could not be read'))}}
  if(shots.length){try{await keep(shots.length==1?shots[0].name.replace(/\.[^.]+$/,''):plural(shots.length,'image')+', '+nice(day()),guess(shots[0].name),{units:shots.map((s,i)=>({loc:'Image '+(i+1),text:''})),pics:T.library.pics?shots.map((s,i)=>({loc:'Image '+(i+1),...s})):[],bare:shots.map((s,i)=>({u:i,loc:'Image '+(i+1),blob:s.blob}))})}catch(e){say(e.message||'Those images could not be added.')}}
  T.library.job=null;render()}
-function pickNotes(name,deck){return new Promise(done=>{const count={};deck.notes.forEach(n=>count[n.deck]=(count[n.deck]||0)+1);const ds=Object.entries(count).sort((a,b)=>a[0].localeCompare(b[0]));
+function pickNotes(file,deck){const name=file.name;return new Promise(done=>{const count={};deck.notes.forEach(n=>count[n.deck]=(count[n.deck]||0)+1);const ds=Object.entries(count).sort((a,b)=>a[0].localeCompare(b[0]));
  const match=()=>{const d=$('#pd').value,q=$('#pq').value.toLowerCase().trim();return deck.notes.filter(n=>(!d||n.deck==d||n.deck.startsWith(d+'::'))&&(!q||(n.tags+' '+n.deck+' '+n.f.join(' ')).toLowerCase().includes(q)))};
  const upd=()=>{const n=match().length;$('#pn').textContent=n>1500?`${n.toLocaleString()} cards match. The first 1,500 will be added, so narrow the list to choose which.`:plural(n,'card')+' will be added.';$('#modal .go').disabled=!n};
  modal(html`<h2>Choose cards from ${name}</h2><p>Add one topic at a time so questions stay focused.</p><label class="f">Deck<select id="pd" data-i="pn"><option value="">All decks (${deck.notes.length.toLocaleString()})</option>${ds.map(([d,n])=>html`<option value="${d}">${d} (${n})</option>`)}</select></label><label class="f">Only cards or tags containing<input id="pq" data-i="pn" placeholder="cardio, #Sketchy, heart_failure" autofocus></label><p id="pn" class="mute"></p><div class="row"><button class="go" data-a="pok">Add these cards</button><button data-a="pno">Cancel</button></div>`);
- A.pn=upd;upd();A.pno=()=>{closeModal();done()};A.pok=async()=>{const notes=match().slice(0,1500),q=$('#pq').value.trim(),d=$('#pd').value;closeModal();try{await keep((d?d.split('::').pop():name.replace(/\.[^.]+$/,''))+(q?' · '+q:''),'Anki',await readAnki(deck,notes,prog,T.library.pics))}catch(e){say(e.message||'Those cards could not be added.')}T.library.job=null;render();done()}})}
-async function keep(name,kind,r){const seen={};r.pics.forEach(p=>seen[p.hash]=(seen[p.hash]||0)+1);const used=new Set();
+ A.pn=upd;upd();A.pno=()=>{closeModal();done()};A.pok=async()=>{const notes=match().slice(0,1500),q=$('#pq').value.trim(),d=$('#pd').value;closeModal();try{await keep((d?d.split('::').pop():name.replace(/\.[^.]+$/,''))+(q?' · '+q:''),'Anki',await readAnki(deck,notes,prog,T.library.pics),{file,from:d&&d!='Default'?d.replace(/::/g,' > '):name.replace(/\.[^.]+$/,'')})}catch(e){say(e.message||'Those cards could not be added.')}T.library.job=null;render();done()}})}
+async function keep(name,kind,r,o={}){const seen={};r.pics.forEach(p=>seen[p.hash]=(seen[p.hash]||0)+1);const used=new Set();
  const pics=r.pics.filter(p=>{if(seen[p.hash]>2&&r.units.length>4||used.has(p.hash))return false;used.add(p.hash);return true}).slice(0,MAXPIC); // logos repeat; findings do not
  if(!r.units.some(u=>u.text.trim())&&!r.bare.length)throw Error('no readable text or images were found.');
  const id=uid(),saved=[];let fail=0;for(let i=0;i<pics.length&&fail<3;i++){prog(`Saving image ${i+1} of ${pics.length}`,i/pics.length);try{saved.push({id:await Pics.save(pics[i].blob),loc:pics[i].loc})}catch(e){fail++;if(e?.code=='rate_limited')await new Promise(r=>setTimeout(r,4000))}}
  if(fail)say(`${plural(pics.length-saved.length,'image')} could not be saved. The text was kept.`);
- const src={id,name,kind,n:r.units.length,chars:r.units.reduce((a,u)=>a+u.text.length,0),pics:saved,used:{},at:Date.now(),on:true,parts:0,dir:dirAt(T.library.dir)};
+ const src={id,name,kind,n:r.units.length,chars:r.units.reduce((a,u)=>a+u.text.length,0),pics:saved,used:{},at:Date.now(),on:true,parts:0,dir:dirAt(T.library.dir),tags:[],...(o.from?{from:o.from}:{}),...(o.file?{file:o.file.name}:{})};
  let part=[],len=0;const flush=()=>{if(part.length)Store.put('texts',{id:`${id}-${src.parts++}`,src:id,units:part});part=[];len=0};
  for(const u of r.units){if(len+u.text.length>60000)flush();part.push(u);len+=u.text.length}flush();Text.mem[id]=r.units;Store.put('sources',src);
- if(r.bare.length){src.bare=r.bare.length;Bare[id]=r.bare}T.library.job=null;say(`Added ${name}`);render()}
+ if(r.bare.length){src.bare=r.bare.length;Bare[id]=r.bare}T.library.job=null;say(`Added ${name}`);if(Share.on())Share.add(id,o.file);render()}
 const Bare={}; // picture-only pages waiting to be read, this visit only
 const Text={mem:{},async get(id){if(this.mem[id])return this.mem[id];const s=S.sources[id],ps=await Promise.all(Array.from({length:s.parts},(_,i)=>Store.be.get('texts',`${id}-${i}`)));return this.mem[id]=ps.flatMap(p=>p?.units||[])},
  save(id){const s=S.sources[id],u=this.mem[id];let k=0,part=[],len=0;const fl=()=>{Store.put('texts',{id:`${id}-${k++}`,src:id,units:part});part=[];len=0};for(const x of u){if(len+x.text.length>60000&&part.length)fl();part.push(x);len+=x.text.length}if(part.length)fl();s.chars=u.reduce((a,x)=>a+x.text.length,0);s.parts=k;Store.put('sources',s)}};

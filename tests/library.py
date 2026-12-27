@@ -1,27 +1,62 @@
-# Tests folders in the Library: making, nesting, moving, dragging, deleting, and keeping them after a reload. Ends with ERR [].
+# Tests Files, blocks, weeks and folders, and how the Question bank and Objectives use them. Needs make_files.py run once. Ends with ERR [].
 import json,os,subprocess,time
 from playwright.sync_api import sync_playwright
-HERE=os.path.dirname(os.path.abspath(__file__));U='http://127.0.0.1:8127/';srv=subprocess.Popen(['python3','-m','http.server','8127','--bind','127.0.0.1'],cwd=os.path.dirname(HERE),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
+HERE=os.path.dirname(os.path.abspath(__file__));F=HERE+'/files/';U='http://127.0.0.1:8127/';srv=subprocess.Popen(['python3','-m','http.server','8127','--bind','127.0.0.1'],cwd=os.path.dirname(HERE),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 try:
   with sync_playwright() as pw:
-    b=pw.chromium.launch();c=b.new_context(viewport={'width':1360,'height':900},service_workers='block');c.route('**/settings.json',lambda r:r.fulfill(json={'v':1,'claude':False}));c.route('**/packs/index.json',lambda r:r.fulfill(json={'v':1,'sets':[]}));p=c.new_page();errs=[];ev=p.evaluate
-    p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and errs.append(m.text[:300]));T=lambda s:p.wait_for_selector('text='+s);shot=lambda n:p.screenshot(path=f'{HERE}/shots/{n}.png')
-    p.goto(U+'#library');T('Your library is empty');assert not p.locator('[data-a=dirNew]').count()
-    def add(n):p.click('main summary:has-text("Paste text")');p.fill('#ptitle',n);p.fill('#ptext','Some notes about '+n);p.click('[data-s=paste] .go');T('Added '+n)
-    add('Renal 1');add('Heart 1')
-    def new(n,inside=None):
-        p.click('[data-a=dirNew][data-id=""]') if not inside else p.locator('div[data-dropdir]',has=p.locator('b',has_text=inside)).locator('[data-a=dirNew]').click();p.fill('#dn',n);p.press('#dn','Enter');p.wait_for_selector('.dirb b:has-text('+json.dumps(n)+')')
-    new('Block <b>1</b>');new('Kidney','Block <b>1</b>');ids=ev("Object.fromEntries(Object.values(S.items).filter(i=>i.kind=='dir').map(i=>[i.name,i.id]))");k=ids['Kidney'];bl=ids['Block <b>1</b>'];src=ev("Object.fromEntries(Object.values(S.sources).map(s=>[s.name,s.id]))")
-    # by the menu beside the file, by dragging, and by adding a new file straight into a folder
-    p.select_option('#sd'+src['Renal 1'],k);T('Moved to Kidney');assert '1 file' in p.inner_text('#db'+bl) and p.locator('.dirin .dirin >> text=Renal 1').count()
-    p.drag_and_drop(f'div[data-drag="{src["Heart 1"]}"]',f'[data-dropdir="{bl}"]');p.wait_for_function if 0 else p.wait_for_timeout(200);assert ev(f"S.sources['{src['Heart 1']}'].dir")==bl and '2 files' in p.inner_text('#db'+bl)
-    p.select_option('#ldir',k);add('Renal 2');assert ev("Object.values(S.sources).find(s=>s.name=='Renal 2').dir")==k;shot('l1')
-    # open and close, with the keyboard too
-    p.click('#db'+bl);assert p.get_attribute('#db'+bl,'aria-expanded')=='false' and not p.locator('main >> text=Renal 1').count();ev('Store.settle()');p.wait_for_timeout(200);p.reload();p.wait_for_selector('#db'+bl);assert p.get_attribute('#db'+bl,'aria-expanded')=='false';p.focus('#db'+bl);p.keyboard.press('Enter');p.wait_for_selector('#db'+k);assert ev('document.activeElement.id')=='db'+bl
-    # a folder never goes inside itself
-    ev(f"dirMove('{bl}','{k}')");T('cannot go inside itself');p.locator('div[data-dropdir="'+bl+'"] [data-a=dirEdit]').click();assert not p.locator('#modal #du').count() or 'Kidney' not in p.inner_text('#modal #du');p.fill('#dn','Block 1');p.click('#modal .go');p.wait_for_selector('.dirb b:text-is("Block 1")')
-    p.locator('div[data-dropdir="'+k+'"] [data-a=dirEdit]').click();p.select_option('#du','');p.click('#modal .go');assert ev(f"S.items['{k}'].up")=='';ev(f"dirMove('{k}','{bl}')")
-    p.locator('div[data-dropdir="'+bl+'"] [data-a=dirEdit]').click();p.click('[data-a=dirDel]');T('No files are deleted');p.click('#modal [data-a=yes]');T('Folder deleted');assert ev("Object.keys(S.sources).length")==3 and ev(f"S.items['{k}'].up")=='' and ev(f"S.sources['{src['Heart 1']}'].dir")==''
-    p.set_viewport_size({'width':375,'height':667});p.wait_for_timeout(150);assert ev('document.documentElement.scrollWidth-innerWidth')<=0,ev('document.documentElement.scrollWidth')
+    b=pw.chromium.launch();c=b.new_context(viewport={'width':1360,'height':900},service_workers='block');c.route('**/settings.json',lambda r:r.fulfill(json={'v':1,'claude':False}));c.route('**/packs/index.json',lambda r:r.fulfill(json={'v':1,'sets':[]}));p=c.new_page();p.set_default_timeout(12000);errs=[];ev=p.evaluate
+    p.on('pageerror',lambda e:errs.append(str(e)));p.on('console',lambda m:m.type=='error' and errs.append(m.text[:300]));T=lambda s:p.wait_for_selector('text='+s+' >> visible=true');shot=lambda n:p.screenshot(path=f'{HERE}/shots/{n}.png')
+    def wf(x):
+        for _ in range(100):
+            if ev(x):return
+            p.wait_for_timeout(60)
+        raise Exception(x)
+    # a folder and a week saved by the version before this one still work
+    p.goto(U+'#library');T('No files yet');ev("Store.put('items',{id:'oldd',kind:'dir',name:'Old folder',up:'',open:true,at:1});Store.put('items',{id:'oldw',kind:'week',title:'Old week',start:'2026-12-01',objs:[{id:'oo',t:'Explain X'}],src:null,at:1});render()");T('Old folder');T('Old week')
+    row=lambda n:p.locator('div[data-dropdir]',has=p.locator('.dirb b:text-is('+json.dumps(n)+')'))
+    def new(t,n,inside=None):
+        row(inside).locator('[data-a=dirNew]').click() if inside else p.click(f'main [data-a=dirNew][data-id=""][data-t={t}]')
+        if p.locator(f'[data-a=dirType][data-v={t}]').count():p.click(f'[data-a=dirType][data-v={t}]')
+        p.fill('#dn',n);p.press('#dn','Enter');p.wait_for_selector('.dirb b:text-is('+json.dumps(n)+')')
+    new('block','Block <b>2</b>');new('week','Week 1','Block <b>2</b>');new('week','Week 2','Block <b>2</b>');new('week','Week 10','Block <b>2</b>');new('folder','Slides','Week 1');new('folder','Extra','Slides')
+    I=ev("Object.fromEntries(Object.values(S.items).map(i=>[pname(i),i.id]))");B=I['Block <b>2</b>'];assert ev(f"placePath('{I['Extra']}')")=='Block <b>2</b> / Week 1 / Slides / Extra';assert ev(f"weeksIn('{B}').map(pname)")==['Week 1','Week 2','Week 10']
+    # the rules: blocks stay on top, weeks only in blocks, nothing inside itself
+    for a,b2,t in((B,I['Old folder'],'stays at the top'),(I['Week 1'],I['Old folder'],'goes inside a block'),(I['Slides'],I['Extra'],'cannot go inside itself')):ev(f"dirMove('{a}','{b2}')");T(t)
+    ev(f"dirMove('{I['Old week']}','{B}')");assert ev("placePath('oldw')")=='Block <b>2</b> / Old week'
+    # files: into a place while adding, Anki with its deck as the source, the Anki tab
+    p.select_option('#ldir',I['Slides']);p.set_input_files('#lf',F+'Renal lecture.pptx');T('Added Renal lecture');p.select_option('#ldir','');p.set_input_files('#lf',F+'new.apkg');p.wait_for_selector('#pq');p.click('[data-a=pok]');T('Added new');wf("Object.keys(S.sources).length==2")
+    p.click('main summary:has-text("Paste text")');p.fill('#ptitle','Notes');p.fill('#ptext','Zebra stripes are unusual');p.click('[data-s=paste] .go');T('Added Notes');D=ev("Object.fromEntries(Object.values(S.sources).map(s=>[s.name,s.id]))");assert ev(f"[S.sources['{D['new']}'].file,S.sources['{D['Renal lecture']}'].file]")==['new.apkg','Renal lecture.pptx']
+    p.click('[data-a=libTab][data-v=Anki]');assert p.locator('.frow').count()==1 and 'Not sorted yet' in p.inner_text('.frow');p.click('[data-a=libTab][data-v=""]')
+    # several at once: move, tag, then look by tag
+    p.check('#fp'+D['new']);p.check('#fp'+D['Notes']);T('2 files selected');p.fill('#ftg','high yield');p.press('#ftg','Enter');T('Tagged 2 files');p.select_option('#fmv',I['Week 2']);T('2 files moved to Week 2');assert not p.locator('.pickbar').count();shot('l1')
+    p.check('#fa'+B);T('3 files selected');p.click('[data-a=fNone]');p.click('.ftag >> nth=0');assert p.locator('.frow').count()==2;p.click('.ftag >> nth=0')
+    # finding a source by what is written inside, and opening it at the card
+    p.fill('#lfind','metoprolol 7');p.wait_for_selector('#lhits [data-a=srcOpen]');assert 'Week 2' in p.inner_text('#lhits') and 'Anki' in p.inner_text('#lhits');p.locator('#lhits [data-a=srcOpen]').first.click();p.wait_for_selector('#hit');assert 'Metoprolol 7' in p.inner_text('#hit');p.click('#modal [data-a=close]');p.fill('#lfind','');p.wait_for_selector('.dirb')
+    # one file: name, kind, place, system, tags, where from
+    p.locator(f'[data-a=srcEdit][data-id="{D["Notes"]}"]').click();p.fill('#sen','Zebra notes');p.select_option('#sek','Bootcamp');p.fill('#ses','Renal');p.fill('#set','a, a, #b');p.fill('#sef','https://example.com/x');p.click('#modal .go');s=ev(f"S.sources['{D['Notes']}']");assert (s['name'],s['kind'],s['sec'],s['tags'],s['from'])==('Zebra notes','Bootcamp','Renal',['a','b'],'https://example.com/x');assert p.get_attribute('.frow a','href')=='https://example.com/x'
+    ev(f"Store.put('sources',{{...S.sources['{D['Notes']}'],from:'javascript:alert(1)'}});render()");assert not p.locator('.frow a').count()
+    # dragging, open and close, keyboard, and a reload
+    p.drag_and_drop(f'div[data-drag="{D["Notes"]}"]',f'[data-dropdir="{I["Extra"]}"]');wf(f"S.sources['{D['Notes']}'].dir=='{I['Extra']}'");p.click('#db'+B);assert p.get_attribute('#db'+B,'aria-expanded')=='false' and not p.locator('.frow').count();ev('Store.settle()');p.wait_for_timeout(200);p.reload();p.wait_for_selector('#db'+B);p.focus('#db'+B);p.keyboard.press('Enter');p.wait_for_selector('#db'+I['Week 1']);assert ev('document.activeElement.id')=='db'+B
+    # the question bank: only block, week and system, several at once
+    ev("location.hash='today'");p.click('[data-a=starter]');p.wait_for_selector('.vig');ev("Exam.a().pick=0;A.xsubmit()");p.click('[data-a=xfind]');p.wait_for_selector('#xhits .list, #xhits p:not(:has-text("Looking"))');p.keyboard.press('Escape');ev('Exam.close()');ev("location.hash='practice'");p.wait_for_selector('.pks');assert not p.locator('#pfex,#pfdi,#pfsr,#pfpi').count()
+    n=lambda:int(p.inner_text('#pfgo').split()[1]);p.click('[data-k=st][data-v=all]');assert n()==20;q=ev("bank().map(q=>[q.id,q.sys])");ren=[i for i,s in q if s=='Renal'];neu=[i for i,s in q if s=='Neurology'];ix={s:i for i,s in enumerate(ev('SYSTEMS'))}
+    p.check(f'#py{ix["Renal"]}');assert n()==len(ren);p.check(f'#py{ix["Neurology"]}');assert n()==len(ren)+len(neu);p.click('[data-a=pfNone][data-v=syss]');assert n()==20
+    p.click('[data-k=list]');p.fill('#pfq','minimal change');wf("document.querySelectorAll('[data-c=qPick]').length==1");p.check('#qall');p.fill('#pfq','');wf("document.querySelectorAll('[data-c=qPick]').length==20");p.check('#qp'+neu[0]);T('2 questions chosen');p.select_option('#qput',I['Week 1']);T('2 questions put in Week 1');p.check('#qp'+neu[1]);p.select_option('#qput',I['Week 2']);T('1 question put in Week 2')
+    ev(f"Store.put('questions',{{...S.questions['{ren[1]}'],obj:['oo']}});Store.put('questions',{{...S.questions['s07'],sec:'week 10'}});render()") # through an objective, and through a bookmark with the week's name
+    box=lambda i:f'[id="pp{i}"]';p.check(box(B));assert n()==5 and p.is_checked(box(I['Week 2']));p.uncheck(box(I['Week 1']));assert n()==3 and not p.is_checked(box(B)),n();p.check(f'#py{ix["Renal"]}');assert n()==1;p.check(box(I['Week 1']));assert n()==2;p.click('[data-a=pfNone][data-v=syss]');p.check(box('none'));assert n()==20;p.click('[data-a=pfNone][data-v=pl]');shot('l2')
+    p.check('#qp'+ren[0]);p.check('#qp'+neu[0]);p.click('[data-a=qFlag]');T('Marked');p.click('[data-a=qStart]');p.wait_for_selector('.vig');assert sorted(ev('Exam.s.ids'))==sorted([ren[0],neu[0]]);ev('Exam.close()');p.check(box(I['Week 1']));p.click('#pfgo');p.wait_for_selector('.vig');assert ev('Exam.s.name').startswith('Week 1');ev('Exam.close()')
+    # objectives: weeks sit in their block, and a new week can make a new block
+    ev("location.hash='objectives'");p.wait_for_selector('.wks');assert p.locator('.wks .blk').first.inner_text()=='Block <b>2</b>';p.click('.wks [data-a=wkNew]');assert p.input_value('#wkb')==B;p.fill('#wkt','Week 4');p.fill('#wknb','Block 3');p.fill('#wko','- Compare A and B\n- Explain C');p.click('[data-s=wkSave] .go');T('2 objectives saved');assert ev("placePath(Object.values(S.items).find(i=>i.title=='Week 4').id)")=='Block 3 / Week 4';shot('l3')
+    p.click('.wks [data-a=blkPlay] >> nth=0');p.wait_for_selector('.pks');assert n()==5
+    # a request carries the block, week, files and every objective in the block
+    ev("location.hash='library'");p.check('#fp'+D['new']);r=ev("(()=>{T.sets.src=[...T.library.pick];T.sets.wk='%s';return askText()})()"%B);assert '**Place:** Block <b>2</b>\n' in r and '**Files:** new' in r and '- Explain X' in r and '(see objectives)' in r,r;ev('A.fNone()')
+    # deleting a place keeps files and questions, and Undo puts it back
+    p.locator(f'[data-a=dirEdit][data-id="{I["Week 2"]}"]').click();p.click('[data-a=dirDel]');T('No files or questions are deleted');p.click('#modal [data-a=yes]');T('Week 2 deleted');assert ev(f"S.sources['{D['new']}'].dir")==B and len(ev('bank()'))==20;p.click('#toast >> text=Undo');assert ev(f"S.sources['{D['new']}'].dir")==I['Week 2']
+    p.locator(f'[data-a=dirEdit][data-id="{B}"]').click();p.click('[data-a=dirDel]');p.click('#modal [data-a=yes]');wf(f"!S.items['{B}']");assert ev(f"S.items['{I['Week 1']}'].up")=='';p.click('#toast >> text=Undo')
+    p.check('#fp'+D['new']);p.click('[data-a=fDel]');p.click('#modal [data-a=yes]');wf("Object.keys(S.sources).length==2")
+    # damaged links between places cannot hang the page
+    ev(f"S.items['{I['Slides']}'].up='{I['Extra']}';render()");assert ev('dirList().length')>3;ev("location.hash='practice'");p.wait_for_selector('.pks')
+    p.set_viewport_size({'width':375,'height':667})
+    for v in('library','practice','objectives'):ev(f"location.hash='{v}'");p.wait_for_timeout(150);assert ev('document.documentElement.scrollWidth-innerWidth')<=0,v
     print('ERR',errs);b.close()
 finally:srv.kill()
