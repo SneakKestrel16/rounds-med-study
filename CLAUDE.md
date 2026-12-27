@@ -6,7 +6,7 @@ A study app for medical students. Plain HTML, CSS and JavaScript with no build s
 - `index.html` loads every script in order. `js/core.js` holds helpers, storage, routing and the Claude connection.
 - `js/bank.js` starter questions, lab values, drugs and organisms. `js/explain.js` best-answer comparisons and section bookmarks.
 - `js/import.js` reads files. `js/make.js` and `js/objectives.js` write questions. `js/exam.js` is the question screen.
-- `js/study.js`, `js/clinic.js`, `js/career.js`, `js/assist.js` are the other pages. `js/folders.js` is the folders in the Library. `js/look.js` is the Appearance page and the person's own menu; only known values may reach the style it writes. `js/local.js`, `js/packs.js` and `js/owner.js` are for the website and installed app.
+- `js/study.js`, `js/clinic.js`, `js/career.js`, `js/assist.js` are the other pages. `js/folders.js` is the Files page and the blocks, weeks and folders that Files, Objectives and the Question bank share. `js/look.js` is the Appearance page and the person's own menu; only known values may reach the style it writes. `js/local.js`, `js/packs.js` and `js/owner.js` are for the website and installed app.
 - `js/findings.js`, `js/asks.js`, `js/understand.js`, `js/patients.js` and `js/cases.js` run patients with no Claude. Never rename an id in `js/findings.js`: sent patients use them.
 - `settings.json` is what the owner sets for everyone: a message, hidden pages, whether request forms show, and `claude`. With `"claude": false` no page may ask for a Claude account or key; check `solo()` when adding anything that calls Claude. The owner changes it from Rounds Control, a private Claude app. It is public, so keep it free of anything private.
 - `tools/rounds.mjs` makes locked question sets in `packs/`. `.claude/commands/` holds `/make-questions` and `/make-changes`. Requests and lectures are in the private repository, cloned to `../rounds-private`.
@@ -17,7 +17,7 @@ A study app for medical students. Plain HTML, CSS and JavaScript with no build s
 - Views are `V.name`, click actions `A.name` through `data-a`, change events through `data-c`, input events through `data-i`.
 - Saved data must keep loading. Never rename a storage key, a collection or the id of a starter question.
 - A new file must be added to `index.html` and to `FILES` in `sw.js`. Raise the number in `CACHE` when files are removed or renamed.
-- The page's security policy blocks inline scripts and every other host except the Claude API and the GitHub API, which the owner allowed on December 26, 2026 for sending requests. Keep it that way: it protects people's keys.
+- The page's security policy blocks inline scripts and every other host except the Claude API and the GitHub API, which the owner allowed on December 26, 2026 for sending requests and uploaded files. Keep it that way: it protects people's keys.
 - This repository is public. Never add anything from `../rounds-private` to it: no code, request, lecture or unlocked set. Only `.pack` files and `packs/index.json` may be added to `packs/`.
 - The lock format is written in `tools/rounds.mjs` and read in `js/packs.js`. Change both together, and keep old sets opening.
 - Never add a key, token, patient information, or copyrighted question bank text to this repository.

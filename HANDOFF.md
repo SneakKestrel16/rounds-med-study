@@ -70,23 +70,13 @@ What was decided while Rounds was first built, for whoever works on it next.
 - [ ] Have a clinician review the 20 starter questions and `js/explain.js`.
 - [ ] Optional: match the exam software's 2026 layout from a new screenshot.
 
-## In progress: blocks, weeks and files (planned December 26, 2026, not built yet)
-Asked for by the student and the owner. Branch `blocks-and-weeks`, started from change #7.
-
-What was asked:
-- Sort uploaded files into blocks, weeks and nested folders. Weeks sit inside a block. The same for objectives.
-- Choose questions by block, week and organ system. These are the only filters in the Question bank, and several can be ticked at once.
-- Rename Library to Files. A tab for Anki. Files can be tagged, and the source of a card or question can be found.
-- Select several files at once.
-- The owner can get the files the student uploads.
-
-How it will be built:
-- One structure for all three pages. A block is an item of kind `dir` with `t:'block'`, always at the top. A week is the existing item of kind `week` with `up` set to its block. A folder is `dir` without `t` and can sit anywhere. Keep the page id `library` and every storage name.
-- A question belongs to a place through `q.pl` (chosen by hand or from its set), its objectives, the folder of its source file, or a section bookmark with the same name as a block or week. Ticking a block includes its weeks.
-- Question bank: remove the exam, discipline, source and image filters. Keep Unused, Missed, Flagged and All. Tick single questions to start, flag, move or delete them.
-- Files: tabs by kind, tags, a "where it came from" box, search inside files, tick boxes with Move, Tag, Ask for questions, Send and Delete. "Find in my files" on a question's explanation.
-- Sets carry a new `place` field such as `Block 2 / Week 3`, written by `tools/rounds.mjs` and read in `js/packs.js`, so they land in the right week. Old sets must still open.
-- Uploads go to a second private repository, `rounds-files`, with its own key limited to Contents on that repository, so it cannot open the code or lectures. Originals over 30 MB are sent as text. The student sees that files are shared and can turn it off. File names must be safe on Windows.
-- Rounds Control: make the repository and key in Setup, a "Their files" page that keeps a copy on the PC, and using an uploaded file to write questions.
+## Blocks, weeks and files
+Asked for by the student and the owner in a phone call.
+- One structure for Files, Objectives and the Question bank, in `js/folders.js`. A block is an item of kind `dir` with `t:'block'`, always at the top. A week is the item of kind `week` that holds objectives, with `up` set to its block. A folder is `dir` without `t` and can sit anywhere. The page is called Files, but its id is still `library`.
+- A question belongs to a place through `q.pl` (put there by hand or by its set), its objectives, the place of its source file, or a bookmark with the name of a block or week. `placesOf()` works this out. Ticking a block includes its weeks.
+- The Question bank filters by block, week and organ system only, as the owner asked, and several can be ticked. Single questions can be chosen, moved, marked and deleted.
+- A set can carry `place`, such as `Block 2 / Week 3`. It lands there when a block and week with those names exist.
+- Uploaded files go to the owner's second private repository, `rounds-files`, with a key that opens only that. It is kept in `meta/files` on the student's computer and never in a backup. The Files page shows a tick box to turn it off. Originals over 30 MB, and files added before the key, go as text. Moving a file later does not move the sent copy.
+- Not tested against the real GitHub from a browser, or in Safari.
 
 Offered to the owner but not yet answered: a Report this question button, a backup reminder, a clearer first visit, and showing the main explanation first.
