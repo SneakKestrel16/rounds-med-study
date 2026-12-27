@@ -101,3 +101,13 @@ Asked for by the student and the owner in a phone call.
 - Not tested against the real GitHub from a browser, or in Safari.
 
 Offered to the owner but not yet answered: a clearer first visit.
+
+## Tags, objectives and quizzes
+Asked for by the student, December 26, 2026.
+- Tags live in `P.tags` as `{n,r}`; files keep tag names. `r` is the job: `src` (questions are made from it), `obj` (it lists objectives), `quiz` (example questions). Without `P.tags`, `DEFTAGS` applies. Renaming keeps the job and changes every file.
+- Objectives are `{id,t,n}` in a week, `n` being LO1, LO2. Older ones without `n` are counted, and `fixLo` writes the numbers before any change so they never shift. Week dates are optional. A file lists the objectives it covers in `s.objs`.
+- `js/tree.js` holds the tree with plus and minus. A choice is a list of ids where a block or week stands for all inside, and an objective is `lo:` plus its id. It is used by the Question bank, requests, files, questions and the study plan. `readOutline` reads a typed list, `fileOutline` a file.
+- A request sends the ticked objectives, the lecture files that cover them (or sit in the same place) as `**Files:**`, and up to two quiz files as `**Example questions:**`. Rounds Control uses the examples for style only and throws out a question that shares 12 words in a row with them.
+- **Copy its questions** (`readQuiz`) copies questions with lettered choices into the student's own bank, marked `own`. They never leave through a report, because a corrected question would be posted in this public repository. They may have 3 to 8 choices and only the explanation the file gives.
+- Starter questions are saved with the exam `Step 2`, so filters compare the first six letters.
+- The study plan can go by block and week (`P.plan.by == 'week'`, date in `wexam`, choice in `wsel`, hours in `wh`), in the order of the weeks.

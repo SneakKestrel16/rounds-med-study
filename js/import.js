@@ -57,7 +57,7 @@ async function readPdf(file,prog,want){const lib=await pdfjs();let doc;try{doc=a
 function toCanvas(im){if(!im)return null;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');if(im.bitmap){x.drawImage(im.bitmap,0,0);return c}if(!im.data)return null;const n=im.width*im.height,o=x.createImageData(im.width,im.height),s=im.data,d=o.data;
  if(s.length>=n*4)d.set(s.subarray(0,n*4));else if(s.length>=n*3)for(let i=0;i<n;i++){d[i*4]=s[i*3];d[i*4+1]=s[i*3+1];d[i*4+2]=s[i*3+2];d[i*4+3]=255}
  else{const rb=(im.width+7)>>3;for(let yy=0;yy<im.height;yy++)for(let xx=0;xx<im.width;xx++){const b=(s[yy*rb+(xx>>3)]>>(7-(xx&7)))&1,j=(yy*im.width+xx)*4;d[j]=d[j+1]=d[j+2]=b*255;d[j+3]=255}}x.putImageData(o,0,0);return c}
-async function readDocx(file,prog,want){const z=await openZip(file),t=await z.text('word/document.xml');if(!t)throw Error('This Word file could not be opened.');const ps=tags(xml(t),'p').map(p=>tags(p,'t').map(x=>x.textContent).join('')).filter(s=>s.trim());const pics=[];if(want)for(const n of z.files.keys())if(n.startsWith('word/media/')&&MIME[ext(n)]){const p=await picture(new Blob([await z.bytes(n)],{type:MIME[ext(n)]}));if(p)pics.push({loc:'Document',...p})}
+async function readDocx(file,prog,want){const z=await openZip(file),t=await z.text('word/document.xml');if(!t)throw Error('This Word file could not be opened.');const ps=tags(xml(t),'p').map(p=>{const x=tags(p,'t').map(x=>x.textContent).join('');return x.trim()&&(tags(p,'numPr').length||tags(p,'pStyle').some(s=>/^List/i.test(s.getAttribute('w:val')||'')))?'• '+x:x}).filter(s=>s.trim());const pics=[];if(want)for(const n of z.files.keys())if(n.startsWith('word/media/')&&MIME[ext(n)]){const p=await picture(new Blob([await z.bytes(n)],{type:MIME[ext(n)]}));if(p)pics.push({loc:'Document',...p})}
  return{units:group(ps),pics,bare:[]}}
 const group=(ps,size=1400)=>{const out=[];let b=[];const push=()=>{if(b.length)out.push({loc:'Part '+(out.length+1),text:b.join('\n')});b=[]};for(const p of ps){if(b.join('\n').length+p.length>size)push();b.push(p)}push();return out};
 async function readText(file){return{units:group((await file.text()).replace(/\r/g,'').split('\n').map(l=>/<[a-z][^>]*>/i.test(l)?plain(l):l).filter(l=>l.trim()&&!/^#(separator|html|deck|tags|notetype|columns|guid)/i.test(l))),pics:[],bare:[]}}
@@ -92,7 +92,7 @@ document.addEventListener('dragover',e=>{const d=dropBox(e);if(d){e.preventDefau
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('.drop')?.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=dropBox(e);if(d){e.preventDefault();d.classList.remove('over');addFiles([...e.dataTransfer.files])}});
 const prog=(text,p)=>{T.library.job={text,p};const j=$('#job');if(j){j.hidden=false;j.firstElementChild.textContent=text;j.lastElementChild.value=p}};
-async function addFiles(files){if(T.library.job)return say('Finish the current file first.');const shots=[],guess=guessKind;
+async function addFiles(files){if(T.library.job)return say('Finish the current file first.');T.library.last=[];const shots=[],guess=guessKind;
  for(const f of files){const x=ext(f.name);try{prog('Opening '+f.name,0);
    if(MIME[x]||f.type.startsWith('image/')){const p=await picture(f,60);if(!p)throw Error('That picture could not be read.');shots.push({name:f.name,...p});continue}
    let r;if(x=='pptx')r=await readPptx(f,prog,T.library.pics);else if(x=='pdf')r=await readPdf(f,prog,T.library.pics);else if(x=='docx')r=await readDocx(f,prog,T.library.pics);
@@ -101,7 +101,9 @@ async function addFiles(files){if(T.library.job)return say('Finish the current f
    else throw Error(x=='ppt'?'Old .ppt files cannot be read. Save it as .pptx or PDF.':x=='key'?'Export this Keynote file as PowerPoint or PDF first.':x=='doc'?'Save this file as .docx or PDF first.':'This file type is not supported. Use .pptx, .pdf, .docx, .apkg, .txt, .csv or an image.');
    await keep(f.name.replace(/\.[^.]+$/,''),guess(f.name),r,{file:f})}catch(e){T.library.job=null;render();say(f.name+': '+(e.message||'could not be read'))}}
  if(shots.length){try{await keep(shots.length==1?shots[0].name.replace(/\.[^.]+$/,''):plural(shots.length,'image')+', '+nice(day()),guess(shots[0].name),{units:shots.map((s,i)=>({loc:'Image '+(i+1),text:''})),pics:T.library.pics?shots.map((s,i)=>({loc:'Image '+(i+1),...s})):[],bare:shots.map((s,i)=>({u:i,loc:'Image '+(i+1),blob:s.blob}))})}catch(e){say(e.message||'Those images could not be added.')}}
- T.library.job=null;render()}
+ T.library.job=null;render();
+  // One file that lists objectives or holds questions: go straight to the next step.
+  const s=T.library.last.length==1&&S.sources[T.library.last[0]];if(s&&$('#modal').hidden){if(roleOf(s,'obj'))outFile(s);else if(roleOf(s,'quiz'))quizFile(s)}}
 function pickNotes(file,deck){const name=file.name;return new Promise(done=>{const count={};deck.notes.forEach(n=>count[n.deck]=(count[n.deck]||0)+1);const ds=Object.entries(count).sort((a,b)=>a[0].localeCompare(b[0]));
  const match=()=>{const d=$('#pd').value,q=$('#pq').value.toLowerCase().trim();return deck.notes.filter(n=>(!d||n.deck==d||n.deck.startsWith(d+'::'))&&(!q||(n.tags+' '+n.deck+' '+n.f.join(' ')).toLowerCase().includes(q)))};
  const upd=()=>{const n=match().length;$('#pn').textContent=n>1500?`${n.toLocaleString()} cards match. The first 1,500 will be added, so narrow the list to choose which.`:plural(n,'card')+' will be added.';$('#modal .go').disabled=!n};
@@ -112,10 +114,10 @@ async function keep(name,kind,r,o={}){const seen={};r.pics.forEach(p=>seen[p.has
  if(!r.units.some(u=>u.text.trim())&&!r.bare.length)throw Error('no readable text or images were found.');
  const id=uid(),saved=[];let fail=0;for(let i=0;i<pics.length&&fail<3;i++){prog(`Saving image ${i+1} of ${pics.length}`,i/pics.length);try{saved.push({id:await Pics.save(pics[i].blob),loc:pics[i].loc})}catch(e){fail++;if(e?.code=='rate_limited')await new Promise(r=>setTimeout(r,4000))}}
  if(fail)say(`${plural(pics.length-saved.length,'image')} could not be saved. The text was kept.`);
- const src={id,name,kind,n:r.units.length,chars:r.units.reduce((a,u)=>a+u.text.length,0),pics:saved,used:{},at:Date.now(),on:true,parts:0,dir:dirAt(T.library.dir),tags:[],...(o.from?{from:o.from}:{}),...(o.file?{file:o.file.name}:{})};
+ const src={id,name,kind,n:r.units.length,chars:r.units.reduce((a,u)=>a+u.text.length,0),pics:saved,used:{},at:Date.now(),on:true,parts:0,dir:dirAt(T.library.dir),tags:[...T.library.newTags],...(o.from?{from:o.from}:{}),...(o.file?{file:o.file.name}:{})};
  let part=[],len=0;const flush=()=>{if(part.length)Store.put('texts',{id:`${id}-${src.parts++}`,src:id,units:part});part=[];len=0};
  for(const u of r.units){if(len+u.text.length>60000)flush();part.push(u);len+=u.text.length}flush();Text.mem[id]=r.units;Store.put('sources',src);
- if(r.bare.length){src.bare=r.bare.length;Bare[id]=r.bare}T.library.job=null;say(`Added ${name}`);if(Share.on())Share.add(id,o.file);render()}
+ if(r.bare.length){src.bare=r.bare.length;Bare[id]=r.bare}T.library.job=null;say(`Added ${name}`);T.library.last=[...(T.library.last||[]),id];if(Share.on())Share.add(id,o.file);render()}
 const Bare={}; // picture-only pages waiting to be read, this visit only
 const Text={mem:{},async get(id){if(this.mem[id])return this.mem[id];const s=S.sources[id],ps=await Promise.all(Array.from({length:s.parts},(_,i)=>Store.be.get('texts',`${id}-${i}`)));return this.mem[id]=ps.flatMap(p=>p?.units||[])},
  save(id){const s=S.sources[id],u=this.mem[id];let k=0,part=[],len=0;const fl=()=>{Store.put('texts',{id:`${id}-${k++}`,src:id,units:part});part=[];len=0};for(const x of u){if(len+x.text.length>60000&&part.length)fl();part.push(x);len+=x.text.length}if(part.length)fl();s.chars=u.reduce((a,x)=>a+x.text.length,0);s.parts=k;Store.put('sources',s)}};

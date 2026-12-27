@@ -92,7 +92,7 @@ const csv=rows=>'\ufeff'+rows.map(r=>r.map(c=>{c=String(c??'');if(/^[=+\-@]/.tes
 function say(msg,undo){const d=document.createElement('div');d.append(msg);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();d.remove()};d.append(b)}const box=$('#toast');box.append(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),undo?8000:4500)}
 let modalBack=null,onClose=null;
 const closing=()=>{const f=onClose;onClose=null;f?.()};
-function modal(content,wide){closing();if($('#modal').hidden)modalBack=document.activeElement;$('#modal').innerHTML=html`<div role="dialog" aria-modal="true" class="${wide?'wide':''}">${content}</div>`;$('#modal').hidden=false;Pics.warm($('#modal'));($('#modal [autofocus]')||$('#modal button,#modal input'))?.focus()}
+function modal(content,wide){closing();if($('#modal').hidden)modalBack=document.activeElement;$('#modal').innerHTML=html`<div role="dialog" aria-modal="true" class="${wide?'wide':''}">${content}</div>`;$('#modal').hidden=false;someBoxes($('#modal'));Pics.warm($('#modal'));($('#modal [autofocus]')||$('#modal button,#modal input'))?.focus()}
 function closeModal(){closing();$('#modal').hidden=true;$('#modal').innerHTML='';modalBack?.focus?.()}
 let confirmFn=null;
 function sure(title,text,label,fn){confirmFn=fn;modal(html`<h2>${title}</h2><p>${text}</p><div class="row"><button class="go" data-a="yes">${label}</button><button data-a="close">Cancel</button></div>`)}
@@ -104,7 +104,7 @@ let view='today';
 const go=v=>{if(location.hash.slice(1)==v)render();else location.hash=v};
 function nav(){const due=Object.values(S.cards).filter(c=>c.due<=day()).length,n={cards:due,library:Object.keys(S.sources).length,sets:SITE?Packs.fresh().length:0};
  $('#nav').innerHTML=html`<b>Rounds</b>${myMenu().map(x=>!x?'':typeof x=='string'?html`<small>${x}</small>`:html`<a href="#${x[0]}" ${raw(view==x[0]?'aria-current="page"':'')}>${x[1]}${n[x[0]]?html`<i>${n[x[0]]}</i>`:''}</a>`)}`;const c=$('#nav [aria-current]');if(c&&innerWidth<=900)$('#nav').scrollLeft=c.offsetLeft-80}
-function render(){const m=$('#main'),keep=document.activeElement?.id,pos=keep&&document.activeElement.selectionStart;m.innerHTML=val(V[view]());nav();After[view]?.();Pics.warm(m);
+function render(){const m=$('#main'),keep=document.activeElement?.id,pos=keep&&document.activeElement.selectionStart;m.innerHTML=val(V[view]());someBoxes(m);nav();After[view]?.();Pics.warm(m);
  if(keep){const e=document.getElementById(keep);if(e&&m.contains(e)){e.focus({preventScroll:true});try{e.setSelectionRange(pos,pos)}catch(x){}}}}
 function route(){const v=location.hash.slice(1);view=V[v]?v:v?'today':startPage();render();scrollTo(0,0)}
 const hero=(t,p,x)=>html`<section class="paper hero"><h1>${t}</h1>${p?html`<p>${p}</p>`:''}${x}</section>`;
