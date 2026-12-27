@@ -28,6 +28,7 @@ What the owner typed: $ARGUMENTS
 - Never mention a choice by letter or position. The choices are shuffled.
 - With an objective, answering must need the skill it names (compare, explain, interpret), not just the same topic. Cover every objective in the request at least once, and copy its text exactly into "objective".
 - Use an image only when it shows a finding the question turns on. Never use one with visible text that gives away the answer, a logo, or mnemonic artwork. Describe only what you can see. The stem says an image is shown without saying what it shows.
+- Name one source in "source" that a student can open to check the answer: a current US guideline, a review article or a free reference such as StatPearls, with its organization or journal and year. It must exist and must support the answer. Open it when you can, and then put its address in "sourceUrl". If you are not certain it exists, leave both empty. Never guess a title.
 - Write every question new. Do not copy sentences from the lectures or from any commercial question bank. No patient information.
 
 ## Form of a set
@@ -39,7 +40,7 @@ What the owner typed: $ARGUMENTS
   "why":["for each choice, why it is right or wrong here, 1 to 3 sentences"],
   "best":"2 to 4 sentences: the reasoning from the clues to the answer",
   "versus":["for each wrong choice, the exact clue that makes the best answer better; empty for the correct one"],
-  "point":"one-sentence takeaway","from":"Slide 14, or General knowledge","objective":"","caution":"",
+  "point":"one-sentence takeaway","from":"Slide 14, or General knowledge","objective":"","caution":"","source":"2023 ACC/AHA/ACCP/HRS guideline on atrial fibrillation","sourceUrl":"",
   "image":"Renal lecture/images/slide-002-1.png","imageNote":"what to notice, shown after answering"}]}
 ```
 `answer` counts from 0, and `why` and `versus` follow the order of `choices`. `image` is a path from the set's own folder; leave it out when there is none. `caution` is for when the lecture is outdated. `"place"` may be added at the top, such as `Block 2 / Week 3`, copied from the request, and the set lands there. `from` at the top is the sender's name if the owner gave one, and `section` is an optional bookmark such as "Block 2". Systems and disciplines must match the lists in `js/core.js`.

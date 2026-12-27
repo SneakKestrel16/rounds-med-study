@@ -1,0 +1,296 @@
+{
+"objectives": [
+{
+"id": "1.1",
+"w": "01 - Hematology",
+"t": "Explain how vitamin B12 and folate are absorbed and how their deficiency causes megaloblastic anemia"
+},
+{
+"id": "1.2",
+"w": "01 - Hematology",
+"t": "Compare iron deficiency anemia with anemia of chronic disease"
+},
+{
+"id": "1.3",
+"w": "01 - Hematology",
+"t": "Describe the intrinsic and extrinsic coagulation pathways and the drugs that act on them"
+},
+{
+"id": "1.4",
+"w": "01 - Hematology",
+"t": "Interpret a peripheral blood smear"
+},
+{
+"id": "2.1",
+"w": "02 - Oncology",
+"t": "Explain the two-hit hypothesis and tumor suppressor genes"
+},
+{
+"id": "2.2",
+"w": "02 - Oncology",
+"t": "Compare acute and chronic leukemias"
+},
+{
+"id": "2.3",
+"w": "02 - Oncology",
+"t": "Describe the mechanisms and toxicities of common chemotherapy drugs"
+},
+{
+"id": "3.1",
+"w": "03 - Immunology",
+"t": "Compare B-cell, T-cell and combined primary immunodeficiencies"
+},
+{
+"id": "3.2",
+"w": "03 - Immunology",
+"t": "Describe the steps of leukocyte adhesion and migration into tissue"
+},
+{
+"id": "3.3",
+"w": "03 - Immunology",
+"t": "Contrast the four types of hypersensitivity"
+},
+{
+"id": "4.1",
+"w": "04 - Microbiology",
+"t": "Describe the mechanisms of action of antifungal drugs"
+},
+{
+"id": "4.2",
+"w": "04 - Microbiology",
+"t": "Identify the opportunistic infections of advanced HIV and their treatment"
+},
+{
+"id": "4.3",
+"w": "04 - Microbiology",
+"t": "Explain how bacterial toxins cause disease"
+},
+{
+"id": "4.4",
+"w": "04 - Microbiology",
+"t": "Compare gram-positive and gram-negative cell walls"
+},
+{
+"id": "5.1",
+"w": "05 - Cardiovascular",
+"t": "Describe the management of atrial fibrillation in stable and unstable patients"
+},
+{
+"id": "5.2",
+"w": "05 - Cardiovascular",
+"t": "Explain how the body responds to blood loss and shock"
+},
+{
+"id": "5.3",
+"w": "05 - Cardiovascular",
+"t": "Recognize the microscopic changes in the heart after infarction over time"
+},
+{
+"id": "5.4",
+"w": "05 - Cardiovascular",
+"t": "Compare systolic and diastolic heart failure"
+},
+{
+"id": "5.5",
+"w": "05 - Cardiovascular",
+"t": "Discuss the causes of secondary hypertension, including renovascular disease"
+},
+{
+"id": "6.1",
+"w": "06 - Pulmonary",
+"t": "Interpret pulmonary function tests in obstructive and restrictive lung disease"
+},
+{
+"id": "6.2",
+"w": "06 - Pulmonary",
+"t": "Apply clinical decision rules to patients with suspected pulmonary embolism"
+},
+{
+"id": "6.3",
+"w": "06 - Pulmonary",
+"t": "Explain how CFTR mutations cause cystic fibrosis"
+},
+{
+"id": "6.4",
+"w": "06 - Pulmonary",
+"t": "Describe the stages of lung development"
+},
+{
+"id": "7.1",
+"w": "07 - Endocrine",
+"t": "Explain the enzyme defects that cause congenital adrenal hyperplasia"
+},
+{
+"id": "7.2",
+"w": "07 - Endocrine",
+"t": "Outline the treatment of diabetic ketoacidosis, including fluids, insulin and electrolytes"
+},
+{
+"id": "7.3",
+"w": "07 - Endocrine",
+"t": "Compare primary and secondary adrenal insufficiency"
+},
+{
+"id": "7.4",
+"w": "07 - Endocrine",
+"t": "Describe the inborn errors of glycogen metabolism"
+},
+{
+"id": "8.1",
+"w": "08 - Neuroscience",
+"t": "Localize brainstem strokes from the cranial nerve and tract findings"
+},
+{
+"id": "8.2",
+"w": "08 - Neuroscience",
+"t": "Evaluate a patient with sudden severe headache"
+},
+{
+"id": "8.3",
+"w": "08 - Neuroscience",
+"t": "Relate peripheral nerve injuries of the upper limb to their motor and sensory deficits"
+},
+{
+"id": "8.4",
+"w": "08 - Neuroscience",
+"t": "Describe the pharmacology of the neuromuscular junction, including cholinesterase inhibitors"
+},
+{
+"id": "8.5",
+"w": "08 - Neuroscience",
+"t": "Recognize drug-induced hyperthermia syndromes"
+},
+{
+"id": "9.1",
+"w": "09 - Gastrointestinal",
+"t": "Describe the complications of gallstones and their management"
+},
+{
+"id": "9.2",
+"w": "09 - Gastrointestinal",
+"t": "Compare Crohn disease and ulcerative colitis"
+},
+{
+"id": "9.3",
+"w": "09 - Gastrointestinal",
+"t": "Explain the causes and consequences of portal hypertension"
+},
+{
+"id": "10.1",
+"w": "10 - Reproductive",
+"t": "Evaluate vaginal bleeding and abdominal pain in early pregnancy"
+},
+{
+"id": "10.2",
+"w": "10 - Reproductive",
+"t": "Describe the hormonal control of the menstrual cycle"
+},
+{
+"id": "11.1",
+"w": "11 - Nephrology",
+"t": "Compare nephrotic and nephritic syndromes, including their biopsy findings"
+},
+{
+"id": "11.2",
+"w": "11 - Nephrology",
+"t": "Explain how angiotensin II and prostaglandins regulate glomerular filtration"
+},
+{
+"id": "11.3",
+"w": "11 - Nephrology",
+"t": "Describe the site of action and side effects of each class of diuretic"
+},
+{
+"id": "11.4",
+"w": "11 - Nephrology",
+"t": "Interpret acid-base disorders, including renal tubular acidosis"
+},
+{
+"id": "11.5",
+"w": "11 - Nephrology",
+"t": "Recognize and treat hyperkalemia"
+},
+{
+"id": "11.6",
+"w": "11 - Nephrology",
+"t": "Distinguish prerenal, intrinsic and postrenal acute kidney injury"
+},
+{
+"id": "11.7",
+"w": "11 - Nephrology",
+"t": "Describe the causes and consequences of chronic kidney disease"
+},
+{
+"id": "11.8",
+"w": "11 - Nephrology",
+"t": "Explain how the kidney concentrates and dilutes urine"
+},
+{
+"id": "11.9",
+"w": "11 - Nephrology",
+"t": "Classify kidney stones and their prevention"
+},
+{
+"id": "11.10",
+"w": "11 - Nephrology",
+"t": "Describe inherited cystic and tubular kidney diseases"
+},
+{
+"id": "12.1",
+"w": "12 - Foundations",
+"t": "Interpret sensitivity, specificity and predictive values"
+},
+{
+"id": "12.2",
+"w": "12 - Foundations",
+"t": "Recognize common types of bias in clinical studies"
+},
+{
+"id": "12.3",
+"w": "12 - Foundations",
+"t": "Compare zero-order and first-order drug elimination"
+},
+{
+"id": "12.4",
+"w": "12 - Foundations",
+"t": "Assess decision-making capacity and informed consent"
+},
+{
+"id": "12.5",
+"w": "12 - Foundations",
+"t": "Describe the derivatives of the pharyngeal arches and pouches"
+},
+{
+"id": "13.1",
+"w": "13 - Pediatrics",
+"t": "Diagnose and manage childhood vasculitides"
+},
+{
+"id": "13.2",
+"w": "13 - Pediatrics",
+"t": "List the developmental milestones of the first two years"
+}
+],
+"truth": {
+"s01": "11.1",
+"s02": "11.2 5.5",
+"s03": "8.1",
+"s04": "7.1",
+"s05": "4.1 4.2",
+"s06": "1.1",
+"s07": "12.1",
+"s08": "3.1",
+"s09": "6.1",
+"s10": "8.3",
+"s11": "5.1",
+"s12": "7.2",
+"s13": "10.1",
+"s14": "9.1",
+"s15": "8.2",
+"s16": "8.5",
+"s17": "13.1",
+"s18": "6.2",
+"s19": "12.4",
+"s20": "11.5"
+}
+}

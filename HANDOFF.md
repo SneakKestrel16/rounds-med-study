@@ -111,3 +111,11 @@ Asked for by the student, December 26, 2026.
 - **Copy its questions** (`readQuiz`) copies questions with lettered choices into the student's own bank, marked `own`. They never leave through a report, because a corrected question would be posted in this public repository. They may have 3 to 8 choices and only the explanation the file gives.
 - Starter questions are saved with the exam `Step 2`, so filters compare the first six letters.
 - The study plan can go by block and week (`P.plan.by == 'week'`, date in `wexam`, choice in `wsel`, hours in `wh`), in the order of the weeks.
+
+## Matching older questions, and sources
+Asked for by the owner, December 26, 2026.
+- `js/match.js` compares words, treating medical words that mean the same as one. Only clear matches are ticked, and nothing is linked until the student presses Link. On 28 short questions written after tuning, the best guess was right for 21 of 24, all 5 ticked ones were right, and nothing was suggested for the 4 that fit no objective. The first version was right for only 39 of 53 it ticked on the posted sets, so keep it cautious. `node tests/match.mjs file.json` measures on other questions; never put posted questions in this repository.
+- Better suggestions come from Claude in Rounds Control (**Match questions to objectives**, or a `Matches:` request). It reads `.backup` in `rounds-files` and posts a locked bundle made by `tools/rounds.mjs links`, holding only ids. Its entry in `packs/index.json` has `m`. In Rounds they land in `P.matches` (question id to objective id, or '' when none fits) and wait for approval. How often Claude is right has not been measured.
+- A question can carry `source` and `sourceUrl` in a set, kept as `q.ref`. Starter sources were looked up and are in `SRCS` in `js/explain.js`. Without a checked address, the link searches PubMed and says that Claude named it. Rounds Control has a second Claude confirm, improve or remove each source, from memory, so a wrong one can still get through.
+- Sets posted before this have no source.
+- `freshStarters()` carries a corrected starter explanation into the copy already saved. The potassium cut-off in s12 became 3.5 (ADA and others, consensus report on hyperglycemic crises, 2024).
