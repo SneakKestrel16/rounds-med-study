@@ -70,6 +70,9 @@ What was decided while Rounds was first built, for whoever works on it next.
 - [ ] Have a clinician review the 20 starter questions and `js/explain.js`.
 - [ ] Optional: match the exam software's 2026 layout from a new screenshot.
 
+## Reports
+- **Report this question** on every explanation sends the student's words, the kind of problem, the whole question and the pick as a request titled `Report:`. In Rounds Control the owner can have Claude explain it in plain words. Correcting a question the student already has is not built.
+
 ## Answers and saved progress
 - Choices sit in a new order each time a question comes up (`a.ord` in the block). After answering, the picked choice moves to the top, the right one goes below it with the full reasoning, then the rest. Letters stay with their choice.
 - Progress saves to `.backup` in `rounds-files` with the files key, about once an hour and after a block, only when something changed. Each browser has its own copies, so an empty one cannot replace a full one. Install and export brings a save back. The student is told that the owner could open it and can turn it off.
@@ -84,4 +87,4 @@ Asked for by the student and the owner in a phone call.
 - Uploaded files go to the owner's second private repository, `rounds-files`, with a key that opens only that. It is kept in `meta/files` on the student's computer and never in a backup. The Files page shows a tick box to turn it off. Originals over 30 MB, and files added before the key, go as text. Moving a file later does not move the sent copy.
 - Not tested against the real GitHub from a browser, or in Safari.
 
-Offered to the owner but not yet answered: a Report this question button and a clearer first visit.
+Offered to the owner but not yet answered: a clearer first visit.
