@@ -40,6 +40,10 @@ with sync_playwright() as pw:
     for i in range(6):
         r=ev("i=>{const c=PATIENTS[i];T.cs.run=csNew(c);csDo(c.key.map(k=>caseItem(c,k.id.split(' ')[0])));go('patient');render();A.csEnd();$('#cd1').value=c.dx.also[0];$('#cpl').value=c.plan.map(p=>p.w.split('|')[0]).join('\\n');A.csGrade();const g=T.cs.run.g;return[c.id,g.score,g.rank,g.unsafe.length,okCase(c)]}",i);assert r[1:]==[100,1,0,True],r
     ev('csQuit()')
+    # greetings, openers and treatments get a natural answer, count for nothing, and treatments wait in the plan
+    p.click('[data-a=csGo][data-id=pt01]');assert ask('Hi Mr. Ames, I’m the medical student')=='Hello, doctor.' and ask('thank you, that’s helpful')=='Thank you, doctor.' and 'heavy pressure' in ask('what brings you in today?') and ev('T.cs.run.did')==[] and p.is_disabled('[data-a=csEnd]')
+    assert 'lawn mower' in ask('walk me through what happened') and ev('T.cs.run.did')==['h.onset'];assert 'Your plan' in ask('give aspirin 325') and 'Your plan' in ask('Activate the <b>cath</b> lab') and ev('T.cs.run.did')==['h.onset'];ask('does it hurt when you breathe in');assert ev('T.cs.run.did.at(-1)')=='h.worse';ask('any chest pain?');assert ev('T.cs.run.did.length')==3
+    p.click('[data-a=csEnd]');assert p.input_value('#cpl')=='give aspirin 325\nActivate the <b>cath</b> lab';shot('p5');p.keyboard.press('Escape');p.click('[data-a=csQuit]');p.click('#modal [data-a=yes]');T('6 patients waiting')
     # asking for more, without GitHub
     ev('Owner.requests=false;render()');go('sets')
     # cards and objectives from a file, and the presentation check

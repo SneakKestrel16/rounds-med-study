@@ -72,7 +72,9 @@ async function openAnki(file,prog){const z=await openZip(file);prog('Opening the
    else try{map=Object.fromEntries(Object.entries(JSON.parse(new TextDecoder().decode(m))).map(([a,n])=>[n,a]))}catch(e){}
    return map};
  return{notes,media,get:async k=>{let d=await z.bytes(k);if(d&&zs(d)){await Lib.js('lib/fzstd.js');d=fzstd.decompress(d)}return d}}}
-async function readAnki(deck,notes,prog,want){const units=[],pics=[],bare=[],map=want?await deck.media():{};for(let i=0;i<notes.length;i++){const loc='Card '+(i+1),n=notes[i];units.push({loc,text:n.f.map(plain).filter(Boolean).join('\n').slice(0,2400)+(n.tags?'\nTags: '+n.tags.slice(0,200):'')});
+// A card keeps its front (fl letters of its text) and its fill-in marks (cl), so Flashcards can use it as it was in Anki.
+const fillIn=h=>plain(String(h).replace(/\{\{(c\d+)::/g,'\uE000$1\uE001').replace(/\}\}/g,'\uE002')).replace(/\uE000(c\d+)\uE001/g,'{{$1::').replace(/\uE002/g,'}}');
+async function readAnki(deck,notes,prog,want){const units=[],pics=[],bare=[],map=want?await deck.media():{};for(let i=0;i<notes.length;i++){const loc='Card '+(i+1),n=notes[i],fl=plain(n.f[0]).length,cl=/\{\{c\d+::/.test(n.f[0])&&fillIn(n.f[0]);units.push({loc,text:n.f.map(plain).filter(Boolean).join('\n').slice(0,2400)+(n.tags?'\nTags: '+n.tags.slice(0,200):''),fl,...(cl&&cl.length<2400?{cl}:{})});
   if(want&&pics.length<MAXPIC)for(const m of n.f.join(' ').matchAll(/<img[^>]*?src=(?:"([^"]+)"|'([^']+)'|([^\s>]+))/gi)){let nm=m[1]||m[2]||m[3];try{nm=decodeURIComponent(nm)}catch(e){}const k=map[nm]??map[nm.normalize('NFC')],mt=MIME[ext(nm)];if(k==null||!mt)continue;const d=await deck.get(k),p=d&&await picture(new Blob([d],{type:mt}));if(p)pics.push({loc,...p})}
   if(i%60==0){prog(`Reading card ${i+1} of ${notes.length}`,i/notes.length);await tick()}}
  return{units:units.filter(u=>u.text),pics,bare}}
