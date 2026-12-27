@@ -70,6 +70,12 @@ What was decided while Rounds was first built, for whoever works on it next.
 - [ ] Have a clinician review the 20 starter questions and `js/explain.js`.
 - [ ] Optional: match the exam software's 2026 layout from a new screenshot.
 
+## Fit, review and deleting
+- The menu shares out the window's height, short windows get shorter page tops, and Start stays in view. `tests/look.py` checks five screen sizes. Scrollbars always show.
+- Answered questions come back after 1, 3, 7, 16, 35, 70 and 140 days, a step further each time they are right; a miss comes back the next day (`backOn` in `js/study.js`). **New + review** is the first choice in the Question bank and mixes up to 60% review with new ones.
+- Files are typed by `guessKind`, and can be sorted by block, type, date or name (`P.fileBy`). Adding is at the side, and a file can be dropped anywhere on the page.
+- `packs/index.json` may hold `gone`, the ids of sets the owner deleted everywhere. Rounds removes their questions and patients the next time it is online, but never during a block or a visit.
+
 ## How changes go live
 - On December 26, 2026 the owner asked that changes made with their own Claude apply when done, without being accepted one by one. This covers changes the owner asks for. It does not cover pull requests, issues or requests from anyone else.
 - Before that, run every test. An earlier version can be brought back under Versions in Rounds Control.
