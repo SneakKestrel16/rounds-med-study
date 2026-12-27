@@ -78,15 +78,19 @@ async function readAnki(deck,notes,prog,want){const units=[],pics=[],bare=[],map
  return{units:units.filter(u=>u.text),pics,bare}}
 
 // ---------- adding a source ----------
-T.library={kind:'Lecture',pics:true,job:null,q:''};
-const KINDS=['Lecture','Bootcamp','Sketchy','Anki','Textbook or notes'];
+T.library={kind:'',pics:true,job:null,q:''};
+const KINDS=['Lecture','Slides','Anki','Bootcamp','Sketchy','Textbook or notes','Images','Other'];
+// The type chosen beside the upload button wins. Otherwise it comes from the file's name and what sort of file it is.
+const guessKind=n=>T.library.kind||(/sketchy/i.test(n)?'Sketchy':/bootcamp/i.test(n)?'Bootcamp':MIME[ext(n)]?'Images':/^(pptx?|key)$/.test(ext(n))||/\bslides?\b/i.test(n)?'Slides':/^(docx|txt|md|csv|tsv|html?)$/.test(ext(n))||/\b(notes?|textbook|chapter|outline)\b/i.test(n)?'Textbook or notes':'Lecture');
 A.files=(e,el)=>{addFiles([...el.files]);el.value=''};
 A.kind=(e,el)=>{T.library.kind=el.value};A.wantPics=(e,el)=>{T.library.pics=el.checked};
-document.addEventListener('dragover',e=>{const d=e.target.closest?.('.drop');if(d){e.preventDefault();d.classList.add('over')}});
-document.addEventListener('dragleave',e=>e.target.closest?.('.drop')?.classList.remove('over'));
-document.addEventListener('drop',e=>{const d=e.target.closest?.('.drop');if(d){e.preventDefault();d.classList.remove('over');addFiles([...e.dataTransfer.files])}});
+// On the Files page a file can be dropped anywhere, not only on the box.
+const dropBox=e=>view=='library'&&$('#modal').hidden&&[...(e.dataTransfer?.types||[])].includes('Files')?$('.drop'):null;
+document.addEventListener('dragover',e=>{const d=dropBox(e);if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('.drop')?.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=dropBox(e);if(d){e.preventDefault();d.classList.remove('over');addFiles([...e.dataTransfer.files])}});
 const prog=(text,p)=>{T.library.job={text,p};const j=$('#job');if(j){j.hidden=false;j.firstElementChild.textContent=text;j.lastElementChild.value=p}};
-async function addFiles(files){if(T.library.job)return say('Finish the current file first.');const shots=[],guess=n=>/sketchy/i.test(n)?'Sketchy':/bootcamp/i.test(n)?'Bootcamp':T.library.kind;
+async function addFiles(files){if(T.library.job)return say('Finish the current file first.');const shots=[],guess=guessKind;
  for(const f of files){const x=ext(f.name);try{prog('Opening '+f.name,0);
    if(MIME[x]||f.type.startsWith('image/')){const p=await picture(f,60);if(!p)throw Error('That picture could not be read.');shots.push({name:f.name,...p});continue}
    let r;if(x=='pptx')r=await readPptx(f,prog,T.library.pics);else if(x=='pdf')r=await readPdf(f,prog,T.library.pics);else if(x=='docx')r=await readDocx(f,prog,T.library.pics);
