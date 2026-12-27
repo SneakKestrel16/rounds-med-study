@@ -193,3 +193,11 @@ html{overflow-y:scroll}
 #nav::-webkit-scrollbar{width:10px}#nav::-webkit-scrollbar-track,#nav::-webkit-scrollbar-thumb{background-clip:padding-box}#nav::-webkit-scrollbar-track{background:var(--bg)}#nav::-webkit-scrollbar-thumb{border-color:var(--bg)}
 #exam ::-webkit-scrollbar-thumb{background:var(--box)}
 @media(min-width:1001px){.bank2{grid-template-columns:minmax(0,2.4fr) minmax(200px,1fr)}}
+/* Plus and minus trees, tags and where a question fits */
+.pm{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;min-height:0;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--paper,transparent);font:600 18px/1 var(--head);color:inherit}
+button.pm{cursor:pointer}.pm0{flex:none;width:26px}
+.tree{display:grid;gap:2px}.tn{display:flex;gap:8px;align-items:flex-start}.tn>.pm,.tn>.pm0{margin-top:4px}.tn .pk{align-items:flex-start;padding-top:4px}.tn .pk input{margin-top:3px;flex:none}
+.t-week{padding-left:22px}.t-lo{padding-left:52px}.t-lo .pm0{display:none}
+.lo b{white-space:nowrap}.how{margin:4px 0 0;padding-left:20px}
+.fits{margin:0;display:grid;gap:4px 20px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.fits>div:last-child{grid-column:1/-1}.fits dt{font-size:14px;color:var(--mute)}.fits dd{margin:0;font-weight:600}.fits dd div{font-weight:400}
+@media(max-width:600px){.t-lo{padding-left:30px}.t-week{padding-left:10px}}
