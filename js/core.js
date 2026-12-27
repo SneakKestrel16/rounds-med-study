@@ -99,7 +99,7 @@ function sure(title,text,label,fn){confirmFn=fn;modal(html`<h2>${title}</h2><p>$
 
 // ---------- views and actions ----------
 const V={},A={},After={},T={}; // views, actions, after-render hooks, per-view temporary state
-const NAV=[['today','Today'],['practice','Question bank'],['objectives','Objectives'],['library','Library'],['cards','Flashcards'],['misses','Missed questions'],['plan','Study plan'],['assist','Ask Claude'],0,'Practice',['drills','Drugs and bugs'],['ecg','ECG'],['acidbase','Acid-base'],['patient','Patient simulator'],['present','Case presentation'],0,'Career',['papers','Literature'],['rotations','Rotation log'],['programs','Residency programs'],0,'App',['look','Appearance'],['backup','Install and export']];
+const NAV=[['today','Today'],['practice','Question bank'],['objectives','Objectives'],['library','Files'],['cards','Flashcards'],['misses','Missed questions'],['plan','Study plan'],['assist','Ask Claude'],0,'Practice',['drills','Drugs and bugs'],['ecg','ECG'],['acidbase','Acid-base'],['patient','Patient simulator'],['present','Case presentation'],0,'Career',['papers','Literature'],['rotations','Rotation log'],['programs','Residency programs'],0,'App',['look','Appearance'],['backup','Install and export']];
 let view='today';
 const go=v=>{if(location.hash.slice(1)==v)render();else location.hash=v};
 function nav(){const due=Object.values(S.cards).filter(c=>c.due<=day()).length,n={cards:due,library:Object.keys(S.sources).length,sets:SITE?Packs.fresh().length:0};

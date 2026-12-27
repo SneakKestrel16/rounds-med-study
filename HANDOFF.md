@@ -69,3 +69,14 @@ What was decided while Rounds was first built, for whoever works on it next.
 - [ ] Try it in Safari and as an installed app on a real Mac. Tests so far used Chromium.
 - [ ] Have a clinician review the 20 starter questions and `js/explain.js`.
 - [ ] Optional: match the exam software's 2026 layout from a new screenshot.
+
+## Blocks, weeks and files
+Asked for by the student and the owner in a phone call.
+- One structure for Files, Objectives and the Question bank, in `js/folders.js`. A block is an item of kind `dir` with `t:'block'`, always at the top. A week is the item of kind `week` that holds objectives, with `up` set to its block. A folder is `dir` without `t` and can sit anywhere. The page is called Files, but its id is still `library`.
+- A question belongs to a place through `q.pl` (put there by hand or by its set), its objectives, the place of its source file, or a bookmark with the name of a block or week. `placesOf()` works this out. Ticking a block includes its weeks.
+- The Question bank filters by block, week and organ system only, as the owner asked, and several can be ticked. Single questions can be chosen, moved, marked and deleted.
+- A set can carry `place`, such as `Block 2 / Week 3`. It lands there when a block and week with those names exist.
+- Uploaded files go to the owner's second private repository, `rounds-files`, with a key that opens only that. It is kept in `meta/files` on the student's computer and never in a backup. The Files page shows a tick box to turn it off. Originals over 30 MB, and files added before the key, go as text. Moving a file later does not move the sent copy.
+- Not tested against the real GitHub from a browser, or in Safari.
+
+Offered to the owner but not yet answered: a Report this question button, a backup reminder, a clearer first visit, and showing the main explanation first.

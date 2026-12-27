@@ -42,7 +42,7 @@ What the owner typed: $ARGUMENTS
   "point":"one-sentence takeaway","from":"Slide 14, or General knowledge","objective":"","caution":"",
   "image":"Renal lecture/images/slide-002-1.png","imageNote":"what to notice, shown after answering"}]}
 ```
-`answer` counts from 0, and `why` and `versus` follow the order of `choices`. `image` is a path from the set's own folder; leave it out when there is none. `caution` is for when the lecture is outdated. `from` at the top is the sender's name if the owner gave one, and `section` is an optional bookmark such as "Block 2". Systems and disciplines must match the lists in `js/core.js`.
+`answer` counts from 0, and `why` and `versus` follow the order of `choices`. `image` is a path from the set's own folder; leave it out when there is none. `caution` is for when the lecture is outdated. `"place"` may be added at the top, such as `Block 2 / Week 3`, copied from the request, and the set lands there. `from` at the top is the sender's name if the owner gave one, and `section` is an optional bookmark such as "Block 2". Systems and disciplines must match the lists in `js/core.js`.
 
 ## Rules for patients
 A patient answers from what is written here, with no Claude running, so the case must hold everything that matters.
