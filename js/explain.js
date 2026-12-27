@@ -43,7 +43,8 @@ s17:["Update on Diagnosis and Management of Kawasaki Disease. American Heart Ass
 s18:["Clinical Policy: Suspected Acute Venous Thromboembolic Disease. American College of Emergency Physicians, 2018", "https://www.acep.org/patient-care/clinical-policies/acute-venous-thromboembolic-disease"],
 s19:["Assessment of Patients' Competence to Consent to Treatment, reviewed in the AMA Journal of Ethics, 2008", "https://journalofethics.ama-assn.org/article/how-reliable-competency-assessment-process/2008-08"],
 s20:["Potassium Disorders: Hypokalemia and Hyperkalemia. American Family Physician, 2015", "https://www.aafp.org/pubs/afp/issues/2015/0915/p487.html"]};
-const refOf=q=>q.ref?.t?q.ref:SRCS[q.id]?{t:SRCS[q.id][0],u:SRCS[q.id][1]}:null;
+// P.refs holds sources sent after a set was posted: question id -> {t, u}. They wait there until the question is added.
+const refOf=q=>q.ref?.t?q.ref:Object.hasOwn(P.refs||{},q.id)&&P.refs[q.id]?.t?P.refs[q.id]:SRCS[q.id]?{t:SRCS[q.id][0],u:SRCS[q.id][1]}:null;
 if(typeof STARTER!='undefined')for(const q of STARTER){const[b,...v]=EXPL[q.id];q.best=b;q.vs=v}
 const bestOf=q=>q.best||EXPL[q.id]?.[0]||'',vsOf=(q,k)=>k==q.ans?'':q.vs?.[k]||EXPL[q.id]?.[k+1]||'';
 

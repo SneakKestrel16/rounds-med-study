@@ -4,7 +4,8 @@
 //   node tools/rounds.mjs quiz <set.json>          checks and shuffles a set, and writes it out without answers
 //   node tools/rounds.mjs check <set.json> <answers.json>   compares the blind answers with the key
 //   node tools/rounds.mjs pack <set.json>          locks a checked set and puts it in packs/
-//   node tools/rounds.mjs links <matches.json>     locks {links:{question id: objective id}}, suggested matches for the student to approve
+//   node tools/rounds.mjs links <matches.json>     locks {links:{question id: objective id}}, suggested matches for the student to approve,
+//                                                  or {refs:{question id:{t:source, u:address}}}, sources for posted questions
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -160,7 +161,12 @@ async function lock(bundle, entry) {
 }
 // Only ids are sent, never the wording of a question or an objective.
 async function links(f) {
-  const l = json(f).links, e = l && typeof l === 'object' && !Array.isArray(l) ? Object.entries(l) : [], ok = x => typeof x === 'string' && /^[\w-]{1,60}$/.test(x); if (!e.length || e.length > 5000 || !e.every(([q, o]) => ok(q) && (o === '' || ok(o)))) stop('"links" must pair question ids with objective ids.');
+  const x = json(f), key = i => /^[\w-]{1,60}$/.test(i);
+  if (x.refs) {
+    const e = x.refs && typeof x.refs === 'object' ? Object.entries(x.refs) : []; if (!e.length || e.length > 5000 || !e.every(([q, r]) => key(q) && str(r?.t) && r.t.length <= 240 && (r.u === undefined || /^https:\/\/\S{4,290}$/.test(r.u)))) stop('"refs" must pair question ids with {t, u}: a source of up to 240 letters and, if there is one, its https address.');
+    const {id} = await lock({title: 'Sources', refs: x.refs}, {n: 0, r: e.length}); return console.log(`Locked ${e.length} sources.\nAdd exactly these two files: packs/${id}.pack packs/index.json`);
+  }
+  const l = x.links, e = l && typeof l === 'object' && !Array.isArray(l) ? Object.entries(l) : [], ok = x => typeof x === 'string' && /^[\w-]{1,60}$/.test(x); if (!e.length || e.length > 5000 || !e.every(([q, o]) => ok(q) && (o === '' || ok(o)))) stop('"links" must pair question ids with objective ids.');
   const m = e.filter(x => x[1]).length; if (!m) stop('No question was matched, so there is nothing to send.'); const {id} = await lock({title: 'Suggested matches', links: l}, {n: 0, m});
   console.log(`Locked ${m} suggested matches.\nAdd exactly these two files: packs/${id}.pack packs/index.json`);
 }
@@ -182,4 +188,4 @@ else if (cmd === 'quiz' && a[0]) await quiz(path.resolve(a[0]));
 else if (cmd === 'check' && a[1]) await check(path.resolve(a[0]), path.resolve(a[1]));
 else if (cmd === 'pack' && a[0]) await pack(path.resolve(a[0]));
 else if (cmd === 'links' && a[0]) await links(path.resolve(a[0]));
-else console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter(l => l.startsWith('//')).slice(0, 7).join('\n'));
+else console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter(l => l.startsWith('//')).slice(0, 8).join('\n'));
