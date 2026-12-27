@@ -4,6 +4,7 @@
 //   node tools/rounds.mjs quiz <set.json>          checks and shuffles a set, and writes it out without answers
 //   node tools/rounds.mjs check <set.json> <answers.json>   compares the blind answers with the key
 //   node tools/rounds.mjs pack <set.json>          locks a checked set and puts it in packs/
+//   node tools/rounds.mjs links <matches.json>     locks {links:{question id: objective id}}, suggested matches for the student to approve
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -106,6 +107,7 @@ function problems(set, base) {
     for (const k of ['stem', 'lead', 'topic', 'best', 'point']) if (!str(q[k])) p(`"${k}" is missing.`); if (!['Step 1', 'Step 2 CK'].includes(q.exam)) p('"exam" must be Step 1 or Step 2 CK.'); if (!SYSTEMS.includes(q.system)) p(`"system" must be one of: ${SYSTEMS.join(', ')}.`); if (!DISCS.includes(q.discipline)) p(`"discipline" must be one of: ${DISCS.join(', ')}.`); if (![1, 2, 3].includes(q.difficulty)) p('"difficulty" must be 1, 2 or 3.');
     if (!Array.isArray(q.choices) || q.choices.length !== 5 || !q.choices.every(str) || new Set(q.choices.map(c => String(c).trim().toLowerCase())).size !== 5) return p('needs 5 different choices.'); if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer > 4) return p('"answer" must be 0 to 4.');
     if (!Array.isArray(q.why) || q.why.length !== 5 || !q.why.every(str)) p('"why" needs 5 explanations.'); if (!Array.isArray(q.versus) || q.versus.length !== 5 || q.versus.some((v, k) => k !== q.answer && !str(v))) p('"versus" needs a comparison for each wrong choice.');
+    if (q.source !== undefined && (typeof q.source !== 'string' || q.source.length > 240)) p('"source" must be text of up to 240 letters.'); if (q.sourceUrl && !/^https:\/\/\S{4,290}$/.test(q.sourceUrl)) p('"sourceUrl" must be a full https address.');
     if (q.replaces !== undefined && !/^[\w-]{2,60}$/.test(q.replaces)) p('"replaces" must be the id of a question.');
     if (q.labs && !(Array.isArray(q.labs) && q.labs.every(l => Array.isArray(l) && l.length === 2))) p('"labs" must be pairs of name and value.');
     if (Array.isArray(q.why) && [...q.why, q.best, ...(q.versus || [])].some(t => /\b(?:[Cc]hoices?|[Oo]ptions?|[Aa]nswers?)\s+\(?[A-E]\b/.test(String(t)))) p('an explanation mentions a choice by letter, but choices are shuffled.');
@@ -147,16 +149,31 @@ async function check(f, a) {
     const why = !r ? 'was not answered' : r.same !== true && !sameDx(String(r.dx ?? ''), [c.dx.name, ...c.dx.also]) ? `the checker said "${r.dx}", the key says "${c.dx.name}"` : str(r.problem) ? r.problem : ''; if (why) { delete c.checked; held.push(`- Patient ${i + 1} (${c.title}): ${why}`); } else { c.checked = await digest(caseKey(c)); ok++; } }
   save(f, set); console.log(`${ok} of ${set.questions.length + set.cases.length} passed.` + (held.length ? `\nFix or remove these, then run quiz and check again:\n${held.join('\n')}` : ' Ready to pack.'));
 }
+// Locks one bundle with the code and lists it in packs/index.json.
+async function lock(bundle, entry) {
+  if (!fs.existsSync(CODE)) stop('There is no code yet. Run: node tools/rounds.mjs setup');
+  const d = new Date(), id = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${randomInt(36 ** 4).toString(36).padStart(4, '0')}`;
+  const te = new TextEncoder(), salt = wc.getRandomValues(new Uint8Array(16)), iv = wc.getRandomValues(new Uint8Array(12)), k = await wc.subtle.importKey('raw', te.encode(cleanCode(fs.readFileSync(CODE, 'utf8'))), 'PBKDF2', false, ['deriveKey']), key = await wc.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 300000}, k, {name: 'AES-GCM', length: 256}, false, ['encrypt']);
+  const data = new Uint8Array(await wc.subtle.encrypt({name: 'AES-GCM', iv, additionalData: te.encode(id)}, key, te.encode(JSON.stringify(bundle)))); if (data.length > 45e6) stop('This set is over 45 MB. Use fewer or smaller pictures.');
+  const dir = path.join(ROOT, 'packs'), ix = path.join(dir, 'index.json'), all = json(ix); fs.writeFileSync(path.join(dir, id + '.pack'), Buffer.concat([Buffer.from('RNDS1'), salt, iv, data])); all.sets.push({id, ...entry}); fs.writeFileSync(ix, JSON.stringify(all) + '\n');
+  return {id, mb: (data.length / 1e6).toFixed(1)};
+}
+// Only ids are sent, never the wording of a question or an objective.
+async function links(f) {
+  const l = json(f).links, e = l && typeof l === 'object' && !Array.isArray(l) ? Object.entries(l) : [], ok = x => typeof x === 'string' && /^[\w-]{1,60}$/.test(x); if (!e.length || e.length > 5000 || !e.every(([q, o]) => ok(q) && (o === '' || ok(o)))) stop('"links" must pair question ids with objective ids.');
+  const m = e.filter(x => x[1]).length; if (!m) stop('No question was matched, so there is nothing to send.'); const {id} = await lock({title: 'Suggested matches', links: l}, {n: 0, m});
+  console.log(`Locked ${m} suggested matches.\nAdd exactly these two files: packs/${id}.pack packs/index.json`);
+}
 async function pack(f) {
   const set = json(f), bad = problems(set, path.dirname(f)); if (bad.length) stop('Fix these first:\n- ' + bad.join('\n- ')); if (!fs.existsSync(CODE)) stop('There is no code yet. Run: node tools/rounds.mjs setup');
   for (const [i, q] of set.questions.entries()) if (q.checked !== await digest(keyOf(q))) stop(`Question ${i + 1} has not passed the blind check, or changed since. Run quiz and check first.`);
   for (const [i, c] of set.cases.entries()) if (c.checked !== await digest(caseKey(c))) stop(`Patient ${i + 1} has not passed the blind check, or changed since. Run quiz and check first.`);
-  const d = new Date(), id = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${randomInt(36 ** 4).toString(36).padStart(4, '0')}`, images = [], names = new Map();
+  const images = [], names = new Map();
   const questions = set.questions.map(({checked, ...q}) => { if (!q.image) return q; const p = path.resolve(path.dirname(f), q.image); if (!names.has(p)) { names.set(p, 'i' + (names.size + 1)); const e = PICS[path.extname(p).toLowerCase()]; images.push({name: names.get(p), data: `data:image/${e === 'jpg' ? 'jpeg' : e};base64,${fs.readFileSync(p).toString('base64')}`}); } return {...q, image: names.get(p)}; });
-  const te = new TextEncoder(), salt = wc.getRandomValues(new Uint8Array(16)), iv = wc.getRandomValues(new Uint8Array(12)), k = await wc.subtle.importKey('raw', te.encode(cleanCode(fs.readFileSync(CODE, 'utf8'))), 'PBKDF2', false, ['deriveKey']), key = await wc.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 300000}, k, {name: 'AES-GCM', length: 256}, false, ['encrypt']);
-  const body = te.encode(JSON.stringify({title: set.title, from: set.from || '', note: set.note || '', section: set.section || '', place: typeof set.place === 'string' ? set.place.slice(0, 160) : '', questions, cases: set.cases.map(({checked, ...c}) => c), images})), data = new Uint8Array(await wc.subtle.encrypt({name: 'AES-GCM', iv, additionalData: te.encode(id)}, key, body)); if (data.length > 45e6) stop('This set is over 45 MB. Use fewer or smaller pictures.');
-  const dir = path.join(ROOT, 'packs'), ix = path.join(dir, 'index.json'), all = json(ix); fs.writeFileSync(path.join(dir, id + '.pack'), Buffer.concat([Buffer.from('RNDS1'), salt, iv, data])); const fixes = questions.filter(q => q.replaces).length; all.sets.push({id, n: questions.length - fixes, ...(set.cases.length ? {c: set.cases.length} : {}), ...(fixes ? {x: fixes} : {})}); fs.writeFileSync(ix, JSON.stringify(all) + '\n'); set.sent = id; save(f, set);
-  console.log(`Locked ${questions.length} questions, ${set.cases.length} patients and ${images.length} pictures (${(data.length / 1e6).toFixed(1)} MB).\nAdd exactly these two files: packs/${id}.pack packs/index.json`);
+  const fixes = questions.filter(q => q.replaces).length;
+  const {id, mb} = await lock({title: set.title, from: set.from || '', note: set.note || '', section: set.section || '', place: typeof set.place === 'string' ? set.place.slice(0, 160) : '', questions, cases: set.cases.map(({checked, ...c}) => c), images}, {n: questions.length - fixes, ...(set.cases.length ? {c: set.cases.length} : {}), ...(fixes ? {x: fixes} : {})});
+  set.sent = id; save(f, set);
+  console.log(`Locked ${questions.length} questions, ${set.cases.length} patients and ${images.length} pictures (${mb} MB).\nAdd exactly these two files: packs/${id}.pack packs/index.json`);
 }
 const [cmd, ...a] = process.argv.slice(2);
 if (cmd === 'setup') setup();
@@ -164,4 +181,5 @@ else if (cmd === 'read' && a.length) { for (const f of a) try { await read(path.
 else if (cmd === 'quiz' && a[0]) await quiz(path.resolve(a[0]));
 else if (cmd === 'check' && a[1]) await check(path.resolve(a[0]), path.resolve(a[1]));
 else if (cmd === 'pack' && a[0]) await pack(path.resolve(a[0]));
-else console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter(l => l.startsWith('//')).slice(0, 6).join('\n'));
+else if (cmd === 'links' && a[0]) await links(path.resolve(a[0]));
+else console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').filter(l => l.startsWith('//')).slice(0, 7).join('\n'));
