@@ -70,6 +70,11 @@ What was decided while Rounds was first built, for whoever works on it next.
 - [ ] Have a clinician review the 20 starter questions and `js/explain.js`.
 - [ ] Optional: match the exam software's 2026 layout from a new screenshot.
 
+## Answers and saved progress
+- Choices sit in a new order each time a question comes up (`a.ord` in the block). After answering, the picked choice moves to the top, the right one goes below it with the full reasoning, then the rest. Letters stay with their choice.
+- Progress saves to `.backup` in `rounds-files` with the files key, about once an hour and after a block, only when something changed. Each browser has its own copies, so an empty one cannot replace a full one. Install and export brings a save back. The student is told that the owner could open it and can turn it off.
+- Without the key, Today shows a reminder once a week after 20 answers.
+
 ## Blocks, weeks and files
 Asked for by the student and the owner in a phone call.
 - One structure for Files, Objectives and the Question bank, in `js/folders.js`. A block is an item of kind `dir` with `t:'block'`, always at the top. A week is the item of kind `week` that holds objectives, with `up` set to its block. A folder is `dir` without `t` and can sit anywhere. The page is called Files, but its id is still `library`.
@@ -79,4 +84,4 @@ Asked for by the student and the owner in a phone call.
 - Uploaded files go to the owner's second private repository, `rounds-files`, with a key that opens only that. It is kept in `meta/files` on the student's computer and never in a backup. The Files page shows a tick box to turn it off. Originals over 30 MB, and files added before the key, go as text. Moving a file later does not move the sent copy.
 - Not tested against the real GitHub from a browser, or in Safari.
 
-Offered to the owner but not yet answered: a Report this question button, a backup reminder, a clearer first visit, and showing the main explanation first.
+Offered to the owner but not yet answered: a Report this question button and a clearer first visit.

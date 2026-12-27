@@ -172,3 +172,7 @@ button.mark{min-height:32px}button.mark:hover{filter:brightness(1.15)}.mark.off{
 .pk{min-height:32px}.pk.sub{padding-left:26px}.pk.zero span{color:var(--mute)}.pk2{columns:2 170px;column-gap:20px}.pk2 .pk{break-inside:avoid}
 button.small{min-height:32px;font-size:14px}
 .list>p{max-width:none}
+/* After answering */
+.ch.done{gap:10px}.ch .rest{font-size:16px;margin:12px 0 0 8px}.ch.just>.wrong,.ch.just>.right{animation:shift .3s ease-out}
+@keyframes shift{from{transform:translateY(24px);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.ch.done>div{animation:none!important}}

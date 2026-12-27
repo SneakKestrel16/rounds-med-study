@@ -46,8 +46,8 @@ A.setCheck=async()=>{Mail.list=null;await Packs.check();render();if(!Packs.fresh
 const KEY=/github_pat_[A-Za-z0-9_]{20,240}/;
 const Mail={key:'',list:null,busy:false,
  async load(){this.key=(await Store.be.get('meta','sender').catch(()=>null))?.key||'';await Share.load()},
- async call(path,o={}){let r;try{r=await fetch(`https://api.github.com/repos/${o.repo||PRIVATE}/${path}`,{cache:'no-store',...o,headers:{authorization:'Bearer '+(o.key||this.key),accept:'application/vnd.github+json',...(o.body?{'content-type':'application/json'}:{})}})}catch(e){throw'It could not be sent. Check your internet connection.'}
-  if(r.ok)return r.json();if(o.raw)throw r.status;throw r.status==401?'The sending key no longer works. Ask for a new one.':[403,404].includes(r.status)?'The sending key does not open the right place. Ask for a new one.':'GitHub could not take it just now. Try again in a minute.'},
+ async call(path,o={}){let r;try{r=await fetch(`https://api.github.com/repos/${o.repo||PRIVATE}/${path}`,{cache:'no-store',...o,headers:{authorization:'Bearer '+(o.key||this.key),accept:o.accept||'application/vnd.github+json',...(o.body?{'content-type':'application/json'}:{})}})}catch(e){throw'It could not be sent. Check your internet connection.'}
+  if(r.ok)return o.blob?r.blob():r.json();if(o.raw)throw r.status;throw r.status==401?'The sending key no longer works. Ask for a new one.':[403,404].includes(r.status)?'The sending key does not open the right place. Ask for a new one.':'GitHub could not take it just now. Try again in a minute.'},
  // Two kinds of key arrive the same way: one for requests, one for files. Each is tried on the place it is for.
  async save(k){if(await Share.take(k))return true;try{await this.call('issues?per_page=1',{key:k})}catch(e){say(e);return false}this.key=k;await Store.be.set('meta',{id:'sender',key:k});this.list=null;render();say('Ready. You can send requests from here.');return true},
  async send(title,body){if(this.busy)return false;this.busy=true;render();try{await this.call('issues',{method:'POST',body:JSON.stringify({title:title.slice(0,200),body:body.slice(0,20000)})});say('Sent');this.list=null;return true}catch(e){say(e);return false}finally{this.busy=false;render()}},
@@ -67,8 +67,8 @@ const FILESREPO=REPO?REPO.split('/')[0]+'/rounds-files':'',MAXSEND=30e6;
 const safeName=t=>(String(t).normalize('NFC').replace(/[<>:"/\\|?*#%\x00-\x1f\u200b-\u200f\u202a-\u202e]+/g,' ').replace(/\s+/g,' ').trim().slice(0,70).replace(/[. ]+$/,'').replace(/^(con|prn|aux|nul|com\d|lpt\d)$/i,'$1_').replace(/^\.+/,''))||'File';
 const base64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=no;r.readAsDataURL(b)});
 const Share={key:'',q:[],busy:'',held:new Map(),
- async load(){this.key=(await Store.be.get('meta','files').catch(()=>null))?.key||''},on(){return SITE&&!!this.key&&P.share!==false},
- async take(k){try{await Mail.call('contents/README.md',{key:k,repo:FILESREPO,raw:true})}catch(e){return false}this.key=k;await Store.be.set('meta',{id:'files',key:k});render();say('Ready. Files you add are also sent to the person who makes your questions.');return true},
+ async load(){this.key=(await Store.be.get('meta','files').catch(()=>null))?.key||'';await Saves.load();if(SITE)navigator.storage?.persist?.().catch(()=>{})},on(){return SITE&&!!this.key&&P.share!==false},
+ async take(k){try{await Mail.call('contents/README.md',{key:k,repo:FILESREPO,raw:true})}catch(e){return false}this.key=k;await Store.be.set('meta',{id:'files',key:k});render();say('Ready. Your files and progress are now saved to the shared private folder.');Saves.tick(0);return true},
  add(id,file){if(!this.key||this.q.includes(id))return;if(file)this.held.set(id,file);this.q.push(id);this.run()},
  // The original when it is at hand and not too big. Otherwise the text that was read from it.
  async body(s){const f=this.held.get(s.id);if(f&&f.size<=MAXSEND)return{b:f,n:f.name};const u=await Text.get(s.id);return{b:new Blob([`# ${s.name}\n\nKind: ${s.kind}\n${s.from?`From: ${s.from}\n`:''}${s.file?`Original file: ${s.file}\n`:''}\n`+u.map(x=>`## ${x.loc}\n${x.text}`).join('\n\n')]),n:s.name+'.md'}},
