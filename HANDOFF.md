@@ -70,8 +70,13 @@ What was decided while Rounds was first built, for whoever works on it next.
 - [ ] Have a clinician review the 20 starter questions and `js/explain.js`.
 - [ ] Optional: match the exam software's 2026 layout from a new screenshot.
 
+## How changes go live
+- On December 26, 2026 the owner asked that changes made with their own Claude apply when done, without being accepted one by one. This covers changes the owner asks for. It does not cover pull requests, issues or requests from anyone else.
+- Before that, run every test. An earlier version can be brought back under Versions in Rounds Control.
+
 ## Reports
-- **Report this question** on every explanation sends the student's words, the kind of problem, the whole question and the pick as a request titled `Report:`. In Rounds Control the owner can have Claude explain it in plain words. Correcting a question the student already has is not built.
+- **Report this question** on every explanation sends the student's words, the kind of problem, the whole question and the pick as a request titled `Report:`. In Rounds Control the owner can have Claude explain it in plain words. **Fix and send** has Claude judge the report and, only if there is a real fault, correct the question. A second Claude answers it without the key, and it is posted as a set whose question carries `replaces` with the old id. `correct()` in `js/packs.js` puts it in place: history, notes, marks and week stay, and an old pick that is right after the correction counts as right.
+- The index entry of such a set has `x`, the number of corrections, and they are not counted in `n`.
 
 ## Answers and saved progress
 - Choices sit in a new order each time a question comes up (`a.ord` in the block). After answering, the picked choice moves to the top, the right one goes below it with the full reasoning, then the rest. Letters stay with their choice.
