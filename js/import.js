@@ -95,7 +95,7 @@ const dropBox=e=>view=='library'&&$('#modal').hidden&&[...(e.dataTransfer?.types
 document.addEventListener('dragover',e=>{const d=dropBox(e);if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('.drop')?.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=dropBox(e);if(d){e.preventDefault();d.classList.remove('over');addFiles([...e.dataTransfer.files])}});
-const prog=(text,p)=>{T.library.job={text,p};const j=$('#job');if(j){j.hidden=false;j.firstElementChild.textContent=text;j.lastElementChild.value=p}};
+const prog=(text,p)=>{T.library.job={text,p};const g=$('#gujob');if(g)g.textContent=text;const j=$('#job');if(j){j.hidden=false;j.firstElementChild.textContent=text;j.lastElementChild.value=p}};
 async function addFiles(files){if(T.library.job)return say('Finish the current file first.');T.library.last=[];const shots=[],guess=guessKind;
  for(const f of files){const x=ext(f.name);try{prog('Opening '+f.name,0);
    if(MIME[x]||f.type.startsWith('image/')){const p=await picture(f,60);if(!p)throw Error('That picture could not be read.');shots.push({name:f.name,...p});continue}
@@ -120,7 +120,7 @@ async function keep(name,kind,r,o={}){const seen={};r.pics.forEach(p=>seen[p.has
  if(fail)say(`${plural(pics.length-saved.length,'image')} could not be saved. The text was kept.`);
  // The same picture on another page points at the one already saved, so a question there finds it too.
  const again=r.pics.filter(p=>kept.has(p.hash)&&!saved.some(s=>s.id==kept.get(p.hash)&&s.loc==p.loc)).map(p=>({id:kept.get(p.hash),loc:p.loc}));saved.push(...again);
- const src={id,name,kind,n:r.units.length,chars:r.units.reduce((a,u)=>a+u.text.length,0),pics:saved,used:{},at:Date.now(),on:true,parts:0,dir:dirAt(T.library.dir),tags:[...T.library.newTags],...(o.from?{from:o.from}:{}),...(o.file?{file:o.file.name}:{}),...(SITE&&Share.key&&P.share===false?{sent:{off:true}}:{})};
+ const src={id,name,kind,n:r.units.length,chars:r.units.reduce((a,u)=>a+u.text.length,0),pics:saved,used:{},rd:2,at:Date.now(),on:true,parts:0,dir:dirAt(T.library.dir),tags:[...T.library.newTags],...(o.from?{from:o.from}:{}),...(o.file?{file:o.file.name}:{}),...(SITE&&Share.key&&P.share===false?{sent:{off:true}}:{})};
  let part=[],len=0;const flush=()=>{if(part.length)Store.put('texts',{id:`${id}-${src.parts++}`,src:id,units:part});part=[];len=0};
  for(const u of r.units){if(len+u.text.length>60000)flush();part.push(u);len+=u.text.length}flush();Text.mem[id]=r.units;Undo.as('Added '+name,()=>Store.put('sources',src));
  if(r.bare.length){src.bare=r.bare.length;Bare[id]=r.bare}T.library.job=null;say(`Added ${name}`);T.library.last=[...(T.library.last||[]),id];if(Share.on())Share.add(id,o.file);else if(SITE&&o.file)Share.held.set(id,o.file);render()}
