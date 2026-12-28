@@ -114,10 +114,10 @@ async function keep(name,kind,r,o={}){const seen={};r.pics.forEach(p=>seen[p.has
  if(!r.units.some(u=>u.text.trim())&&!r.bare.length)throw Error('no readable text or images were found.');
  const id=uid(),saved=[];let fail=0;for(let i=0;i<pics.length&&fail<3;i++){prog(`Saving image ${i+1} of ${pics.length}`,i/pics.length);try{saved.push({id:await Pics.save(pics[i].blob),loc:pics[i].loc})}catch(e){fail++;if(e?.code=='rate_limited')await new Promise(r=>setTimeout(r,4000))}}
  if(fail)say(`${plural(pics.length-saved.length,'image')} could not be saved. The text was kept.`);
- const src={id,name,kind,n:r.units.length,chars:r.units.reduce((a,u)=>a+u.text.length,0),pics:saved,used:{},at:Date.now(),on:true,parts:0,dir:dirAt(T.library.dir),tags:[...T.library.newTags],...(o.from?{from:o.from}:{}),...(o.file?{file:o.file.name}:{})};
+ const src={id,name,kind,n:r.units.length,chars:r.units.reduce((a,u)=>a+u.text.length,0),pics:saved,used:{},at:Date.now(),on:true,parts:0,dir:dirAt(T.library.dir),tags:[...T.library.newTags],...(o.from?{from:o.from}:{}),...(o.file?{file:o.file.name}:{}),...(SITE&&Share.key&&P.share===false?{sent:{off:true}}:{})};
  let part=[],len=0;const flush=()=>{if(part.length)Store.put('texts',{id:`${id}-${src.parts++}`,src:id,units:part});part=[];len=0};
  for(const u of r.units){if(len+u.text.length>60000)flush();part.push(u);len+=u.text.length}flush();Text.mem[id]=r.units;Store.put('sources',src);
- if(r.bare.length){src.bare=r.bare.length;Bare[id]=r.bare}T.library.job=null;say(`Added ${name}`);T.library.last=[...(T.library.last||[]),id];if(Share.on())Share.add(id,o.file);render()}
+ if(r.bare.length){src.bare=r.bare.length;Bare[id]=r.bare}T.library.job=null;say(`Added ${name}`);T.library.last=[...(T.library.last||[]),id];if(Share.on())Share.add(id,o.file);else if(SITE&&o.file)Share.held.set(id,o.file);render()}
 const Bare={}; // picture-only pages waiting to be read, this visit only
 const Text={mem:{},async get(id){if(this.mem[id])return this.mem[id];const s=S.sources[id],ps=await Promise.all(Array.from({length:s.parts},(_,i)=>Store.be.get('texts',`${id}-${i}`)));return this.mem[id]=ps.flatMap(p=>p?.units||[])},
  save(id){const s=S.sources[id],u=this.mem[id];let k=0,part=[],len=0;const fl=()=>{Store.put('texts',{id:`${id}-${k++}`,src:id,units:part});part=[];len=0};for(const x of u){if(len+x.text.length>60000&&part.length)fl();part.push(x);len+=x.text.length}if(part.length)fl();s.chars=u.reduce((a,x)=>a+x.text.length,0);s.parts=k;Store.put('sources',s)}};
