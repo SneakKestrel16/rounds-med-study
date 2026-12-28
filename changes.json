@@ -1,0 +1,33 @@
+{"v":1,"log":[
+{"d":"2026-12-27","n":[
+"A pop-up walks you through updating files you added before today, one step at a time.",
+"This page: everything that changes in Rounds is listed here.",
+"Daily questions can come from each block, one objective at a time. One you miss comes back the next day.",
+"You can choose what your daily questions are: how many, which test, which weeks and which organ systems.",
+"Undo is always at the bottom of the page, for any of your last 10 actions.",
+"Folders in Files are separate from the ones in Objectives, so deleting a folder never deletes objectives.",
+"Objectives printed in a table are read whole, with their numbers.",
+"Questions in quiz files are read in more layouts, with their pictures and short answers.",
+"When an app change you asked for is live, a note at the top right tells you.",
+"Tick several objectives or weeks and move them together.",
+"Files you added before your files key was set up are sent by themselves."]},
+{"d":"2026-12-26","n":[
+"Tags for files, numbered objectives, quizzes by objective, and a study plan by block and week.",
+"Rounds suggests an objective for each question, and you approve it.",
+"Questions name a source to check the answer in.",
+"Patients understand everyday talk and treatments.",
+"Anki decks become flashcards.",
+"Report a question that looks wrong. A corrected one takes its place and keeps your answers.",
+"Your answer shows first, then the right one, and the choices are in a new order each time.",
+"Your progress is saved by itself to the shared private folder, if you have a files key.",
+"Appearance page: colors, text size, fonts and your own menu.",
+"A note at the top right when new questions are ready.",
+"Files, blocks, weeks and folders, and choosing questions by them.",
+"Patients to interview that need no Claude account.",
+"Send requests from inside Rounds.",
+"Type how many questions you want."]},
+{"d":"2026-12-25","n":[
+"Question sets made for you, opened with your code."]},
+{"d":"2026-12-24","n":[
+"Rounds began: practice questions, flashcards, objectives, ECGs, acid-base, drugs and bugs, and a study plan."]}
+]}

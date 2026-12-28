@@ -208,3 +208,7 @@ button.pm{cursor:pointer}.pm0{flex:none;width:26px}
 @media(min-width:901px){#nav{height:calc(100vh - 62px)}}
 @media(max-width:900px){#undo{left:auto;right:12px;justify-items:end}.undob{min-height:44px;border-radius:24px;box-shadow:0 4px 16px rgb(30 0 8/.2)}#main{padding-bottom:76px}}
 @media print{#undo{display:none}}
+.gus{list-style:none;margin:0;padding:0;display:grid;gap:4px}.gus li{border-radius:8px;padding:4px 10px}.gus li.on{background:var(--soft);padding:10px 14px 16px;display:grid;gap:8px}
+.gus li>button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;text-decoration:none;color:inherit;padding:4px 0;min-height:40px}.gus li>button b{flex:1}.gus li>button:disabled{opacity:1;cursor:default}.gus .ok b{font-weight:400;color:var(--mute)}
+.gun{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:15px}.gus .on .gun{background:var(--btn);color:var(--btnink);border-color:transparent}.gus .ok .gun{background:var(--okbg);color:var(--ok);border-color:transparent}
+.gus .on>div{padding-left:40px}.gus p{margin:0}.gus .how{margin:0}.chg h2{margin:0 0 6px}.chg li{margin:4px 0}@media(max-width:640px){.gus .on>div{padding-left:0}}

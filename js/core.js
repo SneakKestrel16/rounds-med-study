@@ -103,7 +103,7 @@ function sure(title,text,label,fn){confirmFn=fn;modal(html`<h2>${title}</h2><p>$
 
 // ---------- views and actions ----------
 const V={},A={},After={},T={}; // views, actions, after-render hooks, per-view temporary state
-const NAV=[['today','Today'],['practice','Question bank'],['objectives','Objectives'],['library','Files'],['cards','Flashcards'],['misses','Missed questions'],['plan','Study plan'],['assist','Ask Claude'],0,'Practice',['drills','Drugs and bugs'],['ecg','ECG'],['acidbase','Acid-base'],['patient','Patient simulator'],['present','Case presentation'],0,'Career',['papers','Literature'],['rotations','Rotation log'],['programs','Residency programs'],0,'App',['look','Appearance'],['backup','Install and export']];
+const NAV=[['today','Today'],['practice','Question bank'],['objectives','Objectives'],['library','Files'],['cards','Flashcards'],['misses','Missed questions'],['plan','Study plan'],['assist','Ask Claude'],0,'Practice',['drills','Drugs and bugs'],['ecg','ECG'],['acidbase','Acid-base'],['patient','Patient simulator'],['present','Case presentation'],0,'Career',['papers','Literature'],['rotations','Rotation log'],['programs','Residency programs'],0,'App',['look','Appearance'],['changes','What’s new'],['backup','Install and export']];
 let view='today';
 const go=v=>{if(location.hash.slice(1)==v)render();else location.hash=v};
 function nav(){const due=Object.values(S.cards).filter(c=>c.due<=day()).length,n={cards:due,library:Object.keys(S.sources).length,sets:SITE?Packs.fresh().length:0};
@@ -112,16 +112,16 @@ function render(){const m=$('#main'),keep=document.activeElement?.id,pos=keep&&d
  if(keep){const e=document.getElementById(keep);if(e&&m.contains(e)){e.focus({preventScroll:true});try{e.setSelectionRange(pos,pos)}catch(x){}}}}
 function route(){const v=location.hash.slice(1);view=V[v]?v:v?'today':startPage();render();scrollTo(0,0)}
 const hero=(t,p,x)=>html`<section class="paper hero"><h1>${t}</h1>${p?html`<p>${p}</p>`:''}${x}</section>`;
-A.close=closeModal;A.yes=()=>{const f=confirmFn;closeModal();f?.()};A.go=(e,b)=>go(b.dataset.v);
+A.close=()=>{closeModal();Guide.back()};A.yes=()=>{const f=confirmFn;closeModal();f?.()};A.go=(e,b)=>go(b.dataset.v);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){if(b.tagName!='INPUT'&&b.tagName!='LABEL')e.preventDefault();f(e,b)}});
 document.addEventListener('change',e=>{const f=e.target.dataset.c;if(f)A[f]?.(e,e.target)});
 document.addEventListener('input',e=>{const f=e.target.dataset.i;if(f)A[f]?.(e,e.target)});
 document.addEventListener('submit',e=>{e.preventDefault();A[e.target.dataset.s]?.(e,e.target)});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#modal').hidden){closeModal();return}
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#modal').hidden){A.close();return}
  if(e.key=='Tab'&&!$('#modal').hidden){const f=$$('button,input,select,textarea,a[href]',$('#modal'));if(!f.length)return;if(e.shiftKey&&document.activeElement==f[0]){f[f.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement==f[f.length-1]){f[0].focus();e.preventDefault()}}});
 async function boot(){Pics.get();await Store.open();if(SITE){await Local.load();await Packs.load();await Owner.load();navigator.storage?.persist?.().catch(()=>{})}AI.open();addEventListener('hashchange',route);
  if(Store.kind=='down'){$('#main').innerHTML=val(hero('Your saved work could not be reached','Nothing has been lost. Check your connection, then reload this page.'));return}
- await Undo.load();splitPlaces();freshStarters();Undo.draw();applyLook();route();if(SITE){Packs.check();Owner.check()}
+ await Undo.load();splitPlaces();freshStarters();Undo.draw();applyLook();route();Guide.start();if(SITE){Packs.check();Owner.check()}
  if(Store.kind=='local'&&!SITE)say('Not signed in to saved storage: your work stays in this browser only.');
  const hot=window.claude?.hot;hot?.snapshot?.(()=>({f:$$('#main input[id],#main textarea[id]').filter(e=>e.type!='file').map(e=>[e.id,e.type=='checkbox'?e.checked:e.value])}));
  hot?.ready?.(d=>d?.f?.forEach(([i,v])=>{const e=document.getElementById(i);if(e&&e.type!='file'){if(typeof v=='boolean')e.checked=v;else e.value=v}}));
