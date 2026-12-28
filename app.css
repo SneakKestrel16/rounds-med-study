@@ -177,7 +177,7 @@ button.small{min-height:32px;font-size:14px}
 @keyframes shift{from{transform:translateY(24px);opacity:.3}}
 @media(prefers-reduced-motion:reduce){.ch.done>div{animation:none!important}}
 /* Fitting the screen: the menu shares out the height it has, short windows get shorter page tops, and Start stays in view */
-@media(min-width:901px){#nav{padding:clamp(8px,1.6vh,20px) 12px}#nav b{padding-bottom:clamp(4px,1.2vh,14px)}#nav small{padding:clamp(3px,1.3vh,16px) 10px 2px}#nav a{min-height:clamp(23px,calc((100vh - 190px)/19),38px);padding:1px 10px;line-height:1.25}}
+@media(min-width:901px){#nav{padding:clamp(8px,1.6vh,20px) 12px}#nav b{padding-bottom:clamp(4px,1.2vh,14px)}#nav small{padding:clamp(3px,1.3vh,16px) 10px 2px}#nav a{min-height:clamp(23px,calc((100vh - 240px)/19),38px);padding:1px 10px;line-height:1.25}}
 @media(min-width:901px) and (max-height:900px){.hero{padding-top:16px;padding-bottom:14px;gap:8px}h1{font-size:34px}.band{padding-top:20px;padding-bottom:20px}}
 @media(max-width:700px){.pks{grid-template-columns:minmax(0,1fr)}}
 .startbar{position:sticky;bottom:0;z-index:6;background:var(--bg);padding:10px 0;border-top:1px solid var(--line)}
@@ -201,3 +201,10 @@ button.pm{cursor:pointer}.pm0{flex:none;width:26px}
 .lo b{white-space:nowrap}.how{margin:4px 0 0;padding-left:20px}
 .fits{margin:0;display:grid;gap:4px 20px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.fits>div:last-child{grid-column:1/-1}.fits dt{font-size:14px;color:var(--mute)}.fits dd{margin:0;font-weight:600}.fits dd div{font-weight:400}
 @media(max-width:600px){.t-lo{padding-left:30px}.t-week{padding-left:10px}}
+/* Undo sits under the menu, where it covers nothing. On a narrow screen it floats, and the page leaves room for it. */
+#undo{position:fixed;left:12px;bottom:12px;z-index:40;display:grid;justify-items:start;gap:8px}
+.undob{min-height:40px;padding:6px 16px;background:var(--bg)}.undob i{font-style:normal;opacity:.65}
+.undol{width:min(420px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 10px 40px rgb(30 0 8/.28)}
+@media(min-width:901px){#nav{height:calc(100vh - 62px)}}
+@media(max-width:900px){#undo{left:auto;right:12px;justify-items:end}.undob{min-height:44px;border-radius:24px;box-shadow:0 4px 16px rgb(30 0 8/.2)}#main{padding-bottom:76px}}
+@media print{#undo{display:none}}
