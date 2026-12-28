@@ -48,12 +48,15 @@ const Store={kind:'none',be:null,q:new Map(),busy:0,
  async load(){const names=Object.keys(S),all=await Promise.all([...names.map(c=>this.be.all(c)),this.be.get('meta','prefs')]);
   names.forEach((c,i)=>{S[c]=Object.fromEntries(all[i].map(o=>[o.id,o]))});if(all[names.length])P={...P,...all[names.length]}},
  // One write at a time per document: a newer copy replaces a waiting one.
- put(c,o){o.id??=uid();if(S[c])S[c][o.id]=o;this.q.set(c+'/'+o.id,['set',c,o]);this.pump();return o},
- del(c,id){if(S[c])delete S[c][id];this.q.set(c+'/'+id,['del',c,id]);this.pump()},
- prefs(){P.id='prefs';this.q.set('meta/prefs',['set','meta',P]);this.pump()},
+ put(c,o){o.id??=uid();if(S[c])S[c][o.id]=o;this.line(c+'/'+o.id,['set',c,o]);return o},
+ // Each write remembers the action it came from, for js/undo.js.
+ line(k,j){this.q.set(k,[...j,Undo.cur||this.q.get(k)?.[3]]);this.pump()},
+ del(c,id){if(S[c])delete S[c][id];this.line(c+'/'+id,['del',c,id])},
+ prefs(){P.id='prefs';this.line('meta/prefs',['set','meta',P])},
  live:new Set(),
  pump(){if(!this.be)return;for(const[k,j]of this.q){if(this.live.size>=4)return;if(this.live.has(k))continue;this.q.delete(k);this.live.add(k);this.run(k,j)}},
- async run(k,[op,c,x]){const go=()=>this.be[op](c,op=='set'?clone(x):x);
+ async run(k,[op,c,x,g]){const now=op=='set'?clone(x):null,go=()=>this.be[op](c,now||x);
+  if(g)try{const i=now?now.id:x;Undo.note(g,c,i,await this.be.get(c,i),now&&this.kind!='local'?clone(now):now)}catch(e){}
   try{await go()}catch(e){try{if(['unavailable','resource_exhausted'].includes(e?.code)){await new Promise(r=>setTimeout(r,1500+Math.random()*2500));await go()}else throw e}catch(e2){
    say(e2?.code=='quota_exceeded'?'Storage is full. Delete an old source or question set, then try again.':'A change could not be saved. Check your connection; keep this page open and try again.')}}
   this.live.delete(k);this.pump()},
@@ -67,7 +70,8 @@ const Pics={api:undefined,mem:{},
  url(id){if(!id)return'';if(this.mem[id])return this.mem['u'+id]??=URL.createObjectURL(this.mem[id]);return id[0]=='m'&&id.length<20?'':'/_blob/'+encodeURIComponent(id)},
  async blob(id){if(this.mem[id])return this.mem[id];if(id[0]=='m'&&id.length<20){const o=await Store.be.get('pics',id).catch(()=>null);return o?this.mem[id]=o.blob:null}
   const r=await fetch('/_blob/'+encodeURIComponent(id));return r.ok?this.mem[id]=await r.blob():null},
- async del(ids){const a=await this.get();for(const id of ids){try{if(a)await a.delete(id);else if(Store.kind=='local')await Store.be.del('pics',id)}catch(e){}delete this.mem[id]}},
+ async del(ids){if(Undo.cur){Undo.cur.pics.push(...ids);return}return this.wipe(ids)}, // kept until the action can no longer be undone
+ async wipe(ids){const a=await this.get();for(const id of ids){try{if(a)await a.delete(id);else if(Store.kind=='local')await Store.be.del('pics',id)}catch(e){}delete this.mem[id]}},
  async warm(root=document){for(const im of $$('img[data-pic]',root)){if(im.getAttribute('src'))continue;const b=await this.blob(im.dataset.pic).catch(()=>null);if(b)im.src=this.url(im.dataset.pic)}}};
 const picTag=(id,alt)=>html`<img data-pic="${id}" src="${Pics.url(id)}" alt="${alt||'Image from your file'}" loading="lazy">`;
 
@@ -89,7 +93,7 @@ async function saveFile(filename,data){let d=window.claude?.use?await claude.use
 const csv=rows=>'\ufeff'+rows.map(r=>r.map(c=>{c=String(c??'');if(/^[=+\-@]/.test(c)&&isNaN(c))c="'"+c;return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
 
 // ---------- small UI ----------
-function say(msg,undo){const d=document.createElement('div');d.append(msg);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();d.remove()};d.append(b)}const box=$('#toast');box.append(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),undo?8000:4500)}
+function say(msg,undo){const g=Undo.cur;if(g&&!g.label){g.label=String(msg).replace(/\.$/,'').slice(0,110);Undo.save()}const d=document.createElement('div');d.append(msg);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{Undo.quiet(undo);Undo.l=Undo.l.filter(x=>x!=g);Undo.save();d.remove()};d.append(b)}const box=$('#toast');box.append(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),undo?8000:4500)}
 let modalBack=null,onClose=null;
 const closing=()=>{const f=onClose;onClose=null;f?.()};
 function modal(content,wide){closing();if($('#modal').hidden)modalBack=document.activeElement;$('#modal').innerHTML=html`<div role="dialog" aria-modal="true" class="${wide?'wide':''}">${content}</div>`;$('#modal').hidden=false;someBoxes($('#modal'));Pics.warm($('#modal'));($('#modal [autofocus]')||$('#modal button,#modal input'))?.focus()}
@@ -117,7 +121,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#modal').hidden)
  if(e.key=='Tab'&&!$('#modal').hidden){const f=$$('button,input,select,textarea,a[href]',$('#modal'));if(!f.length)return;if(e.shiftKey&&document.activeElement==f[0]){f[f.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement==f[f.length-1]){f[0].focus();e.preventDefault()}}});
 async function boot(){Pics.get();await Store.open();if(SITE){await Local.load();await Packs.load();await Owner.load();navigator.storage?.persist?.().catch(()=>{})}AI.open();addEventListener('hashchange',route);
  if(Store.kind=='down'){$('#main').innerHTML=val(hero('Your saved work could not be reached','Nothing has been lost. Check your connection, then reload this page.'));return}
- freshStarters();applyLook();route();if(SITE){Packs.check();Owner.check()}
+ await Undo.load();splitPlaces();freshStarters();Undo.draw();applyLook();route();if(SITE){Packs.check();Owner.check()}
  if(Store.kind=='local'&&!SITE)say('Not signed in to saved storage: your work stays in this browser only.');
  const hot=window.claude?.hot;hot?.snapshot?.(()=>({f:$$('#main input[id],#main textarea[id]').filter(e=>e.type!='file').map(e=>[e.id,e.type=='checkbox'?e.checked:e.value])}));
  hot?.ready?.(d=>d?.f?.forEach(([i,v])=>{const e=document.getElementById(i);if(e&&e.type!='file'){if(typeof v=='boolean')e.checked=v;else e.value=v}}));

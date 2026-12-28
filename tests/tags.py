@@ -82,7 +82,7 @@ if 1:
     # renaming a tag keeps its job and follows the files; deleting it takes it off, and Undo brings it back
     p.click('[data-a=tagBox]');p.fill('#tn0','Lectures');p.click('#modal .go');T('Tags saved');assert ev("tagged('src').length")==2 and ev(f"tagsOf(S.sources['{I['Iron lecture']}'])")==['Lectures'];p.click('[data-a=tagBox]');p.click('[data-a=tagDel][data-v="0"]');T('It comes off 2 files');p.click('#modal [data-a=yes]');assert ev("tagged('src').length")==0;p.click('#toast >> text=Undo');assert ev("tagged('src').length")==2
     # copying questions: answers under them, starred, or in a key; 3 to 5 choices; one without an answer is left out
-    p.check('#lnt2');up('Heme quiz.txt',QUIZ);T('4 questions in Heme quiz');T('1 more question has no answer');assert p.input_value('#qzs')=='Hematology and oncology';shot('g4');p.click('#modal .go');T('4 questions added to your bank');p.uncheck('#lnt2')
+    p.check('#lnt2');up('Heme quiz.txt',QUIZ);T('4 questions in Heme quiz');T('1 more question has no clear answer');assert p.input_value('#qzs')=='Hematology and oncology';shot('g4');p.click('#modal .go');T('4 questions added to your bank');p.uncheck('#lnt2')
     q=ev("bank().sort((a,b)=>b.at-a.at).map(q=>[q.stem,q.lead,q.ch.length,q.ch[q.ans],q.best,q.exam])");assert q[0]==['A 34-year-old woman has fatigue and craves ice. Her ferritin is 6 ng/mL.','What is the most likely diagnosis?',4,'Iron deficiency anemia','A low ferritin is specific for iron deficiency.','Step 1'],q[0];assert [x[3] for x in q[1:]]==['Transferrin','Basophilic stippling','Megakaryocyte'],q
     p.click('.frow [data-a=srcQuiz]');T('already in your bank')
     # after answering: block, week, organ system and objective, and one can be chosen there
