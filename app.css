@@ -177,7 +177,7 @@ button.small{min-height:32px;font-size:14px}
 @keyframes shift{from{transform:translateY(24px);opacity:.3}}
 @media(prefers-reduced-motion:reduce){.ch.done>div{animation:none!important}}
 /* Fitting the screen: the menu shares out the height it has, short windows get shorter page tops, and Start stays in view */
-@media(min-width:901px){#nav{padding:clamp(8px,1.6vh,20px) 12px}#nav b{padding-bottom:clamp(4px,1.2vh,14px)}#nav small{padding:clamp(3px,1.3vh,16px) 10px 2px}#nav a{min-height:clamp(23px,calc((100vh - 240px)/19),38px);padding:1px 10px;line-height:1.25}}
+@media(min-width:901px){#nav{padding:clamp(8px,1.6vh,20px) 12px}#nav b{padding-bottom:clamp(4px,1.2vh,14px)}#nav small{padding:clamp(3px,1.3vh,16px) 10px 2px}#nav a{min-height:clamp(23px,calc((100vh - 244px)/20),38px);padding:1px 10px;line-height:1.25}}
 @media(min-width:901px) and (max-height:900px){.hero{padding-top:16px;padding-bottom:14px;gap:8px}h1{font-size:34px}.band{padding-top:20px;padding-bottom:20px}}
 @media(max-width:700px){.pks{grid-template-columns:minmax(0,1fr)}}
 .startbar{position:sticky;bottom:0;z-index:6;background:var(--bg);padding:10px 0;border-top:1px solid var(--line)}

@@ -86,6 +86,7 @@ with sync_playwright() as pw:
         raise Exception(x)
     ready=lambda:wf("!!document.querySelector('#nav a')&&!!document.querySelector('#undo')&&Store.kind=='local'");go=lambda v:(ev(f"location.hash='{v}'"),p.wait_for_timeout(120))
     p.goto(H);ready()
+    ev('P.guide={on:false};Store.prefs()') # the steps for older files have their own test
     # objectives in a table: every row, whole, numbered by session, with nothing from the foot of the page
     t=ev("u=>tableText(u)",TABLE);assert t.split('\n')==['Week 1: Tides','LO1.1: Describe how the moon raises the tide on both sides of the earth','LO1.2: Explain why spring tides are larger than neap tides, and predict the dates of both from a calendar of moon phases','LO2.1: List three kinds of estuary','LO2.2: Compare the harbors of the following towns: Northport; Southport','LO2.3: Define slack water','LO2.4: Read a tide table. Convert its times to local time','','Week 2: Winds','LO1: Define a trade wind'.replace('LO1','LO1.1'),'LO1.2: Trace the path of a parcel of air from the horse latitudes to the equator'],t
     assert ev("tableText([{loc:'Page 1',text:'LO1: Explain tides\\nLO2: Explain wind'}])")==''
