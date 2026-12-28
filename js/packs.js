@@ -93,8 +93,10 @@ const FILESREPO=REPO?REPO.split('/')[0]+'/rounds-files':'',MAXSEND=30e6;
 const safeName=t=>(String(t).normalize('NFC').replace(/[<>:"/\\|?*#%\x00-\x1f\u200b-\u200f\u202a-\u202e]+/g,' ').replace(/\s+/g,' ').trim().slice(0,70).replace(/[. ]+$/,'').replace(/^(con|prn|aux|nul|com\d|lpt\d)$/i,'$1_').replace(/^\.+/,''))||'File';
 const base64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=no;r.readAsDataURL(b)});
 const Share={key:'',q:[],busy:'',held:new Map(),
- async load(){this.key=(await Store.be.get('meta','files').catch(()=>null))?.key||'';await Saves.load();if(SITE)navigator.storage?.persist?.().catch(()=>{})},on(){return SITE&&!!this.key&&P.share!==false},
- async take(k){try{await Mail.call('contents/README.md',{key:k,repo:FILESREPO,raw:true})}catch(e){return false}this.key=k;await Store.be.set('meta',{id:'files',key:k});render();say('Ready. Your files and progress are now saved to the shared private folder.');Saves.tick(0);return true},
+ async load(){this.key=(await Store.be.get('meta','files').catch(()=>null))?.key||'';await Saves.load();if(SITE)navigator.storage?.persist?.().catch(()=>{});setTimeout(()=>this.past(),1500)},on(){return SITE&&!!this.key&&P.share!==false},
+ // Files added before the key was saved, or left waiting when the page closed. Ones added while the tick box was off (sent.off) wait for the button. A new key also tries the failed ones again.
+ past(again){if(!this.on())return 0;const l=Object.values(S.sources).filter(s=>!s.sent||again&&s.sent.err).sort((a,b)=>a.at-b.at);l.forEach(s=>this.add(s.id));return l.length},
+ async take(k){try{await Mail.call('contents/README.md',{key:k,repo:FILESREPO,raw:true})}catch(e){return false}this.key=k;await Store.be.set('meta',{id:'files',key:k});const n=this.past(true);render();say('Ready. Your files and progress are now saved to the shared private folder.'+(n?` Sending the ${plural(n,'file')} you already added.`:''));Saves.tick(0);return true},
  add(id,file){if(!this.key||this.q.includes(id))return;if(file)this.held.set(id,file);this.q.push(id);this.run()},
  // The original when it is at hand and not too big. Otherwise the text that was read from it.
  async body(s){const f=this.held.get(s.id);if(f&&f.size<=MAXSEND)return{b:f,n:f.name};const u=await Text.get(s.id);return{b:new Blob([`# ${s.name}\n\nKind: ${s.kind}\n${s.from?`From: ${s.from}\n`:''}${s.file?`Original file: ${s.file}\n`:''}\n`+u.map(x=>`## ${x.loc}\n${x.text}`).join('\n\n')]),n:s.name+'.md'}},
@@ -105,7 +107,7 @@ const Share={key:'',q:[],busy:'',held:new Map(),
   this.busy='';if(view=='library'&&!document.activeElement?.matches('#main input:not([type=checkbox]),#main textarea'))render();else this.draw();say(bad?dead?'Your files key no longer works. Ask for a new one.':`${plural(bad,'file')} could not be sent. Try again from Files.`:`Sent ${plural(ok,'file')} to your question maker`)},
  draw(){const e=$('#shl');if(e)e.outerHTML=val(shareLine())}};
 const shareLine=()=>{if(!SITE||!Share.key)return html``;const l=Object.values(S.sources).filter(s=>!s.sent?.path);return html`<div id="shl" class="row small" style="justify-content:center;gap:6px 16px"><label class="c"><input type="checkbox" id="shon" data-c="shareOn" ${raw(P.share===false?'':'checked')}><span>Also send files to the person who makes my questions</span></label>${Share.busy?html`<span>Sending ${Share.busy}…</span>`:l.length&&P.share!==false?html`<button class="plain small" data-a="shareAll">Send ${plural(l.length,'file')} not sent yet</button>`:''}</div>`};
-A.shareOn=(e,el)=>{P.share=el.checked;Store.prefs();render()};A.shareAll=()=>Object.values(S.sources).filter(s=>!s.sent?.path).forEach(s=>Share.add(s.id));
+A.shareOn=(e,el)=>{P.share=el.checked;if(!el.checked)Share.q=[];Store.prefs();render()};A.shareAll=()=>Object.values(S.sources).filter(s=>!s.sent?.path).forEach(s=>Share.add(s.id));
 // ---------- asking for questions ----------
 T.sets={kind:'Questions',topic:'',n:10,exam:'',pl:[],note:'',files:false,src:[]};
 A.rs=(e,el)=>{T.sets[el.dataset.k]=el.type=='checkbox'?el.checked:el.value;const a=$('#rsgo');if(a)a.href=askUrl()};A.rsw=(e,el)=>{A.rs(e,el);render()};

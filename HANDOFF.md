@@ -97,7 +97,7 @@ Asked for by the student and the owner in a phone call.
 - A question belongs to a place through `q.pl` (put there by hand or by its set), its objectives, the place of its source file, or a bookmark with the name of a block or week. `placesOf()` works this out. Ticking a block includes its weeks.
 - The Question bank filters by block, week and organ system only, as the owner asked, and several can be ticked. Single questions can be chosen, moved, marked and deleted.
 - A set can carry `place`, such as `Block 2 / Week 3`. It lands there when a block and week with those names exist.
-- Uploaded files go to the owner's second private repository, `rounds-files`, with a key that opens only that. It is kept in `meta/files` on the student's computer and never in a backup. The Files page shows a tick box to turn it off. Originals over 30 MB, and files added before the key, go as text. Moving a file later does not move the sent copy.
+- Uploaded files go to the owner's second private repository, `rounds-files`, with a key that opens only that. It is kept in `meta/files` on the student's computer and never in a backup. The Files page shows a tick box to turn it off. Saving the key sends every file already there, and a list cut short by closing the page carries on at the next visit; files added while the box was off wait for the button (`sent.off`). The original goes if the file was added in the same visit; otherwise, and over 30 MB, its text goes. Moving a file later does not move the sent copy.
 - Not tested against the real GitHub from a browser, or in Safari.
 
 Offered to the owner but not yet answered: a clearer first visit.
