@@ -135,3 +135,6 @@ Asked for by the owner and the student, December 27, 2026. Built against the stu
 Asked for by the owner, December 27, 2026.
 - `js/guide.js` opens a pop-up for someone whose files were read by the version before December 27: rebuild objectives, add the question files again (only ones that stopped at 120 pictures), copy their questions, link questions, choose daily questions. Each button opens the ordinary dialog and comes back when it is saved or closed. A file read by the new version has `rd`, one built into objectives `ob`, one whose questions were copied `cp`. Someone with no older files never gets `P.guide`. **Do this later** hides it until the next day, and Today keeps a note.
 - **What's new** shows `changes.json`, newest first. Rounds Control adds one line for each change it puts live; changes made here need a line written by hand.
+
+## Up to 200 questions
+Asked for by the owner, December 29, 2026. A request can ask for 200 questions and name 200 objectives. Rounds Control makes more than 50 as sets of up to 50, with the objectives shared out between them, and posts each before starting the next. The request closes with the last set. If a run stops, making it again carries on after the last posted set; if it only hit the Claude limit, it tries again after an hour. A set itself still holds at most 60 (`tools/rounds.mjs`).
