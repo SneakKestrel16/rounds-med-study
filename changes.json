@@ -1,4 +1,6 @@
 {"v":1,"log":[
+{"d":"2026-12-30","n":[
+"Select several files and ask for questions from all of them at once, up to 200 from each, with a note for each file."]},
 {"d":"2026-12-29","n":[
 "Guidelines on a request: choose how hard the questions are, what they ask, their style and what they are made from. Save a mix under a name to use it again.",
 "You can ask for up to 200 questions at once. More than 50 arrive as several sets, one after another."]},

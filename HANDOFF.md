@@ -144,3 +144,9 @@ Asked for by the owner, December 29, 2026.
 - `js/wants.js` adds **Guidelines** to a request for questions: difficulty, what is asked, style, what it is made from, what it covers, and lines of their own. Each choice becomes one line under **Guidelines** in the request. A mix can be saved under a name (`P.gls`). A choice that cannot work yet says why and is left out of the request.
 - Rounds Control turns the known lines into exact directions (`js/guide.js` there) and passes others on as written. Some are enforced by its code: the same number for each objective, difficulty, nothing without a lecture page when only lecture files are allowed, no topic used before, and one more try when a stem is too long or too short. The rest depends on Claude. The second check does not look at guidelines, only at the medicine.
 - With a named medical guideline, Claude works from memory. The form says so and suggests adding the PDF.
+
+## Questions from many files
+Asked for by the owner, December 30, 2026.
+- Select files in Files and press **Ask for questions**, or press **Ask for several files at once** on Question sets (`js/batch.js`). Each file has its own number (200 at most), its own note, and the shared guidelines, none, or a saved mix. Each becomes a request of its own; objectives a file covers and its block go along.
+- It needs the sending key, and the files key when a file has not been sent. Files go first. A request leaves the list once GitHub has it, so sending again only sends the rest. 40 files at most in one go.
+- Rounds Control looks for newly sent files before it makes a request that names one. If a file is still missing it says so and tries again after ten minutes, instead of writing from general knowledge.

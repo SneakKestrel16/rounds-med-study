@@ -89,7 +89,7 @@ A.libNewTag=(e,el)=>{const l=T.library.newTags;T.library.newTags=el.checked?[...
 A.fObj=()=>{const l=picked();objBox('Objectives these files cover',l.length>1?`Your choice is set for all ${l.length} files.`:l[0].name,[...new Set(l.flatMap(s=>arr(s.objs)))],ids=>{l.forEach(s=>Store.put('sources',{...S.sources[s.id],objs:ids}));T.library.pick.clear();render();say(ids.length?`${plural(l.length,'file')} linked to ${plural(ids.length,'objective')}`:'Links removed')})};
 A.fDel=()=>{const l=picked();sure(`Delete ${plural(l.length,'file')}?`,'Their text and unused images are removed for good. Questions already written stay in your bank.','Delete',()=>{l.forEach(dropSrc);T.library.pick.clear();render()})};
 A.fSend=()=>{const l=picked();l.forEach(s=>Share.add(s.id));T.library.pick.clear();render()};
-A.fAsk=()=>{const l=picked(),d=[...new Set(l.map(s=>obPlace(s.dir)))];T.library.pick.clear();askFor({src:l.map(s=>s.id),pl:d.length==1&&d[0]?[d[0]]:[],topic:''})};
+A.fAsk=()=>{const l=picked();if(l.length>1){const ok=l.filter(canAsk);T.library.pick.clear();if(l.length>ok.length)say(`${plural(l.length-ok.length,'file')} left out, because pictures cannot be read for questions.`);if(ok.length>MSMAX)say(`The first ${MSMAX} files are on the list. Ask for the rest after you send these.`);if(ok.length)return askFor({many:ok.slice(0,MSMAX).map(s=>msRow(s.id)),exam:T.sets.exam});return render()}const d=[...new Set(l.map(s=>obPlace(s.dir)))];T.library.pick.clear();askFor({src:l.map(s=>s.id),pl:d.length==1&&d[0]?[d[0]]:[],topic:''})};
 A.dirOpen=(e,b)=>{const d=S.items[b.dataset.id];Store.put('items',{...d,open:!d.open});render()};
 A.libDir=(e,el)=>{T.library.dir=el.value};
 let dragId='';const dropAt=e=>dragId&&e.target.closest?.('[data-dropdir]');

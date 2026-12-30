@@ -4,7 +4,7 @@
 const CACHE='rounds-2';
 const FILES=['./','index.html','app.css','manifest.webmanifest','fonts/fonts.css',
 'fonts/atkinson-hyperlegible-latin-400-normal.woff2','fonts/atkinson-hyperlegible-latin-700-normal.woff2','fonts/atkinson-hyperlegible-latin-400-italic.woff2','fonts/familjen-grotesk-latin-600-normal.woff2','fonts/familjen-grotesk-latin-700-normal.woff2',
-'js/core.js','js/local.js','js/bank.js','js/explain.js','js/ecg.js','js/import.js','js/make.js','js/exam.js','js/study.js','js/wants.js','js/folders.js','js/daily.js','js/undo.js','js/quiz.js','js/tags.js','js/tree.js','js/match.js','js/objectives.js','js/clinic.js','js/career.js','js/assist.js','js/look.js','js/findings.js','js/asks.js','js/understand.js','js/patients.js','js/cases.js','js/packs.js','js/saves.js','js/owner.js','js/guide.js','changes.json','js/boot.js','js/offline.js',
+'js/core.js','js/local.js','js/bank.js','js/explain.js','js/ecg.js','js/import.js','js/make.js','js/exam.js','js/study.js','js/wants.js','js/batch.js','js/folders.js','js/daily.js','js/undo.js','js/quiz.js','js/tags.js','js/tree.js','js/match.js','js/objectives.js','js/clinic.js','js/career.js','js/assist.js','js/look.js','js/findings.js','js/asks.js','js/understand.js','js/patients.js','js/cases.js','js/packs.js','js/saves.js','js/owner.js','js/guide.js','changes.json','js/boot.js','js/offline.js',
 'lib/pdf.min.js','lib/pdf.worker.min.js','lib/sql.js','lib/fzstd.js','lib/fflate.js','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 // Only this app's own old copies are removed: other sites on the same github.io address share this storage.
