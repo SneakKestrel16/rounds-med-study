@@ -1,0 +1,40 @@
+'use strict';
+// ---------- guidelines for a request ----------
+// What the student wants the questions to be like. Each choice becomes one line in the request, and Rounds Control knows these lines by how they start ("Harder:", "Short:"), so change both together (GUIDE in its js/guide.js).
+// T.sets.g holds {lvl, sty, src: one choice each; ask, cov: lists; labs, doc, own}. P.gls keeps the ones saved under a name: {id, n, g}.
+const GL=[
+ {k:'lvl',t:'Difficulty',one:1,o:[['easy','Easier','one step of reasoning, good for a first pass'],['exam','Exam level','like the real Step 1 or Step 2'],['hard','Harder','more steps, with very close answer choices']]},
+ {k:'ask',t:'What they ask',o:[['mech','Mechanisms','why something happens'],['dx','Diagnosis','what the patient has'],['next','Next step','which test or treatment comes next'],['comp','Compare','tell apart conditions that look alike']]},
+ {k:'sty',t:'Style',one:1,o:[['short','Short','2 to 3 sentences before the question'],['full','Full patient story','as long as on the real exam'],['school','School style','like the quiz files you tagged']]},
+ {k:'src',t:'Made from',one:1,o:[['only','Only my lecture files','nothing that is not in them'],['first','Lecture files first','then general medical knowledge'],['doc','A medical guideline','one that you name']]},
+ {k:'cov',t:'What they cover',o:[['even','Even','the same number of questions for each objective'],['weak','What I miss','more on the topics I got wrong'],['fresh','New topics','none from sets made before']]}];
+const noG=()=>({lvl:'',ask:[],sty:'',src:'',cov:[],labs:false,doc:'',own:''}),GLT=(k,v)=>GL.find(x=>x.k==k)?.o.find(o=>o[0]==v);
+// Saved ones come back from a backup too, so only known choices are kept.
+const cleanG=g=>{const o=noG(),s=v=>typeof v=='string'?v:'';for(const x of GL)o[x.k]=x.one?GLT(x.k,g?.[x.k])?g[x.k]:'':x.o.map(y=>y[0]).filter(v=>arr(g?.[x.k]).includes(v));o.labs=g?.labs===true;o.doc=s(g?.doc).slice(0,160);o.own=s(g?.own).slice(0,600);return o};
+const curG=()=>T.sets.g=cleanG(T.sets.g);
+const missed=()=>[...new Set([...bank().filter(q=>q.log.length&&!last(q).ok).sort((a,b)=>last(b).t-last(a).t).map(q=>q.topic),...Object.values(S.items).filter(i=>i.kind=='miss').map(i=>i.topic)])].filter(Boolean).slice(0,12);
+// Why a choice cannot be used right now. It stays ticked in a saved one, but is left out of the request.
+const glNo=(k,v)=>k=='src'&&(v=='only'||v=='first')&&!askSrc().length&&!T.sets.files?'No lecture file goes with this request yet. Tick objectives that have one, or choose files in Files and press Ask for questions.':k=='sty'&&v=='school'&&!askEx().length?'Tag a file as Practice/Quiz Questions in Files first.':k=='cov'&&v=='even'&&askObjs().length<2?'Tick at least two objectives above first.':k=='cov'&&v=='weak'&&!missed().length?'You have not missed a question yet.':'';
+const glLines=()=>{if(T.sets.kind!='Questions')return[];const g=curG(),l=[],flat=t=>t.replace(/\s+/g,' ').trim();
+ for(const x of GL)for(const[v,t,d]of x.o){if(!(x.one?g[x.k]==v:g[x.k].includes(v))||glNo(x.k,v))continue;if(v=='doc'){if(g.doc.trim())l.push('Follow this medical guideline: '+flat(g.doc))}else if(v=='weak')l.push('What I miss: more on '+missed().map(flat).join('; '));else l.push(`${t}: ${d.replace('you tagged','I tagged')}`)}
+ if(g.labs)l.push('Lab values: include some to interpret');return[...l,...g.own.split('\n').map(t=>flat(t).replace(/^[-*•]\s*/,'')).filter(Boolean).slice(0,12)]};
+const glText=()=>{const l=glLines();return l.length?`\n**Guidelines**\n${l.map(t=>'- '+t).join('\n')}\n`:''};
+const glShort=()=>{const l=glLines().map(t=>t.split(':')[0]);return l.length?l.slice(0,4).map(t=>t.slice(0,40)).join(', ')+(l.length>4?` and ${l.length-4} more`:''):'None chosen'};
+const savedG=()=>arr(P.gls).filter(x=>x?.id&&typeof x.n=='string'),sameG=(a,b)=>JSON.stringify(cleanG(a))==JSON.stringify(cleanG(b));
+const glBox=()=>{if(T.sets.kind!='Questions')return html``;const g=curG(),on=T.glOpen,sv=savedG(),any=!sameG(g,noG());
+ return html`<div class="stackv" style="gap:12px"><button class="glh" data-a="glOpen" aria-expanded="${on?'true':'false'}"><span><b>Guidelines</b><span class="mute small" id="gls">${glShort()}</span></span><span aria-hidden="true">${on?'−':'+'}</span></button>
+${on?html`<div class="stackv gl" style="gap:18px"><p class="mute small">Say what the questions should be like. Anything you leave empty is written the usual way.</p>
+${sv.length?html`<div class="row"><b>Saved</b>${sv.map(x=>html`<button data-a="glUse" data-id="${x.id}" aria-pressed="${sameG(x.g,g)?'true':'false'}" class="${sameG(x.g,g)?'go':''}">${x.n}</button>`)}</div>`:''}
+<div class="glg">${GL.map(x=>html`<fieldset><legend>${x.t}${x.one?html` <span class="mute small">pick one</span>`:''}</legend>${x.o.map(([v,t,d])=>{const c=x.one?g[x.k]==v:g[x.k].includes(v),no=glNo(x.k,v);return html`<label class="c"><input type="checkbox" id="gl-${x.k}-${v}" data-c="glSet" data-k="${x.k}" data-v="${v}" ${raw(c?'checked':'')} ${raw(no&&!c?'disabled':'')}><span>${t}<span class="mute small">${no||d}</span></span></label>${v=='doc'&&c?html`<label class="f">Its name and year<input id="gl-doc" data-i="glTxt" data-k="doc" maxlength="160" value="${g.doc}" placeholder="2025 AHA/ACC high blood pressure guideline"></label><p class="mute small">Claude works from what it knows of it and cannot open it. For its exact words, add its PDF in Files as a lecture file.</p>`:''}`})}${x.k=='sty'?html`<label class="c"><input type="checkbox" id="gl-labs" data-c="glLabs" ${raw(g.labs?'checked':'')}><span>Lab values<span class="mute small">include some to interpret</span></span></label>`:''}</fieldset>`)}
+<fieldset><legend>Your own</legend><label class="f"><span class="mute small">One on each line</span><textarea id="gl-own" data-i="glTxt" data-k="own" maxlength="600" style="min-height:96px" placeholder="No pediatrics&#10;Always include a drug side effect">${g.own}</textarea></label></fieldset></div>
+<p class="mute small">Every question still has one best answer, explains each choice and passes a second check. A guideline cannot change that.</p>
+<div class="row">${sv.some(x=>sameG(x.g,g))?html`<button data-a="glDel" data-id="${sv.find(x=>sameG(x.g,g)).id}">Delete “${sv.find(x=>sameG(x.g,g)).n}”</button>`:html`<button data-a="glSave" id="glsv" ${raw(any?'':'disabled')}>Save these to use again</button>`}<button data-a="glClear" id="glcl" ${raw(any?'':'disabled')}>Clear</button></div></div>`:''}</div>`};
+// The address of the GitHub link and the line under the title follow along without drawing the page again, so typing is not interrupted.
+const glSync=()=>{const a=$('#rsgo'),s=$('#gls'),any=!sameG(curG(),noG());if(a)a.href=askUrl();if(s)s.textContent=glShort();for(const i of['glsv','glcl']){const b=$('#'+i);if(b)b.disabled=!any}};
+A.glOpen=()=>{T.glOpen=!T.glOpen;render()};
+A.glSet=(e,el)=>{const g=curG(),{k,v}=el.dataset,one=GL.find(x=>x.k==k)?.one;if(one)g[k]=el.checked?v:'';else g[k]=el.checked?[...g[k],v]:g[k].filter(x=>x!=v);render();if(v=='doc'&&el.checked)$('#gl-doc')?.focus()};
+A.glLabs=(e,el)=>{curG().labs=el.checked;render()};A.glTxt=(e,el)=>{curG()[el.dataset.k]=el.value;glSync()};A.glClear=()=>{T.sets.g=noG();render()};
+A.glUse=(e,b)=>{const x=savedG().find(x=>x.id==b.dataset.id);if(x){T.sets.g=cleanG(x.g);render()}};
+A.glSave=()=>modal(html`<form data-s="glName" class="stackv"><h2>Save these guidelines</h2><label class="f">Name<input id="gln" required maxlength="40" autofocus placeholder="Exam week"></label><p class="mute small">A name you already used is replaced.</p><div class="row"><button class="go">Save</button><button type="button" data-a="close">Cancel</button></div></form>`);
+A.glName=()=>{const n=$('#gln').value.trim();if(!n)return;const l=savedG(),old=l.find(x=>x.n.toLowerCase()==n.toLowerCase()),x={id:old?.id||uid(),n,g:cleanG(T.sets.g)};P.gls=(old?l.map(y=>y.id==x.id?x:y):[...l,x]).slice(-12);Store.prefs();closeModal();render();say(`Saved as ${n}`)};
+A.glDel=(e,b)=>{const x=savedG().find(x=>x.id==b.dataset.id);if(!x)return;P.gls=savedG().filter(y=>y.id!=x.id);Store.prefs();render();say(`Deleted ${x.n}`)};

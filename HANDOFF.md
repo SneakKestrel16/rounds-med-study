@@ -138,3 +138,9 @@ Asked for by the owner, December 27, 2026.
 
 ## Up to 200 questions
 Asked for by the owner, December 29, 2026. A request can ask for 200 questions and name 200 objectives. Rounds Control makes more than 50 as sets of up to 50, with the objectives shared out between them, and posts each before starting the next. The request closes with the last set. If a run stops, making it again carries on after the last posted set; if it only hit the Claude limit, it tries again after an hour. A set itself still holds at most 60 (`tools/rounds.mjs`).
+
+## Guidelines on a request
+Asked for by the owner, December 29, 2026.
+- `js/wants.js` adds **Guidelines** to a request for questions: difficulty, what is asked, style, what it is made from, what it covers, and lines of their own. Each choice becomes one line under **Guidelines** in the request. A mix can be saved under a name (`P.gls`). A choice that cannot work yet says why and is left out of the request.
+- Rounds Control turns the known lines into exact directions (`js/guide.js` there) and passes others on as written. Some are enforced by its code: the same number for each objective, difficulty, nothing without a lecture page when only lecture files are allowed, no topic used before, and one more try when a stem is too long or too short. The rest depends on Claude. The second check does not look at guidelines, only at the medicine.
+- With a named medical guideline, Claude works from memory. The form says so and suggests adding the PDF.
