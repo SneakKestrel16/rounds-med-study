@@ -2,7 +2,7 @@
 // ---------- Undo: a button that is always on the page, for any of the last 10 actions ----------
 // Everything the person does starts with a click, a key or a choice. What gets saved until the next one is one action. Before each write the old copy is read back, so nothing else in the app has to know about this.
 // An action is {id, at, label, ch:[{c, i, old, now}], pics:[ids of pictures to remove for good once it can no longer be undone]}. The list is kept over a reload.
-const UNDOMAX=10,QUIETKEYS={items:['open','oo'],sources:['sent'],questions:['log'],cards:['due','ivl','ease','reps'],meta:[]},UNDOPREFS=['tags','plan','secs','matches','packs','packInfo','refIn','daily','menu'];
+const UNDOMAX=10,QUIETKEYS={items:['open','oo'],sources:['sent'],questions:['log'],cards:['due','ivl','ease','reps'],meta:[]},UNDOPREFS=['tags','plan','secs','matches','packs','packInfo','refIn','daily','menu','gls'];
 const NOUN={questions:['question'],cards:['flashcard'],sources:['file'],items:['block, week or entry','blocks, weeks or entries'],sets:['question block']};
 const sameAs=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const Undo={l:[],cur:null,locked:false,el:null,
