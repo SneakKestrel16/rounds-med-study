@@ -14,7 +14,7 @@ async function openZip(blob){const u8=async(a,b)=>new Uint8Array(await blob.slic
   files.set(name,{m:v.getUint16(p+10,true),cs,us,lo});p+=46+nl+xl+cl}
  const bytes=async name=>{const f=files.get(name);if(!f)return null;const h=new DataView((await u8(f.lo,f.lo+30)).buffer),s=f.lo+30+h.getUint16(26,true)+h.getUint16(28,true),part=blob.slice(s,s+f.cs);
   if(f.m==0)return new Uint8Array(await part.arrayBuffer());if(f.m!=8)throw Error('This file uses a compression type that cannot be read here.');
-  if(!hasInflate){await Lib.js('lib/fflate.js');return fflate.inflateSync(new Uint8Array(await part.arrayBuffer()),{out:new Uint8Array(f.us)})} // before iOS 16.4
+  if(!hasInflate){await Lib.js(BASE+'lib/fflate.js');return fflate.inflateSync(new Uint8Array(await part.arrayBuffer()),{out:new Uint8Array(f.us)})} // before iOS 16.4
   return new Uint8Array(await new Response(part.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())};
  return{files,bytes,text:async n=>{const b=await bytes(n);return b&&dec.decode(b)}}}
 let hasInflate=false;try{new DecompressionStream('deflate-raw');hasInflate=true}catch(e){}
@@ -47,7 +47,7 @@ async function readPptx(file,prog,want){const z=await openZip(file),rels=async p
    pics.push(...here);if(text.replace(/\s/g,'').length<40)here.slice(0,2).forEach(p=>bare.push({u:units.length-1,loc,blob:p.blob}))}
   if(i%8==7)await tick()}
  return{units,pics,bare}}
-async function pdfjs(){await Lib.js('lib/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',document.baseURI).href;return pdfjsLib}
+async function pdfjs(){await Lib.js(BASE+'lib/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=new URL(BASE+'lib/pdf.worker.min.js',document.baseURI).href;return pdfjsLib}
 async function readPdf(file,prog,want){const lib=await pdfjs();let doc;try{doc=await lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,useSystemFonts:true}).promise}catch(e){throw Error(e?.name=='PasswordException'?'This PDF is locked with a password. Save an unlocked copy first.':'This PDF could not be opened.')}
  const units=[],pics=[],bare=[],OPS=lib.OPS;
  for(let i=1;i<=doc.numPages;i++){prog(`Reading page ${i} of ${doc.numPages}`,i/doc.numPages);const page=await doc.getPage(i),loc='Page '+i,tc=await page.getTextContent();let text='',y=null,end=null;for(const it of tc.items){if(!('str'in it))continue;const x=it.transform[4],up=y!=null&&Math.abs(it.transform[5]-y)>2;if(up)text+='\n';
@@ -66,16 +66,16 @@ async function readDocx(file,prog,want){const z=await openZip(file),t=await z.te
 const group=(ps,size=1400)=>{const out=[];let b=[];const push=()=>{if(b.length)out.push({loc:'Part '+(out.length+1),text:b.join('\n')});b=[]};for(const p of ps){if(b.join('\n').length+p.length>size)push();b.push(p)}push();return out};
 async function readText(file){return{units:group((await file.text()).replace(/\r/g,'').split('\n').map(l=>/<[a-z][^>]*>/i.test(l)?plain(l):l).filter(l=>l.trim()&&!/^#(separator|html|deck|tags|notetype|columns|guid)/i.test(l))),pics:[],bare:[]}}
 // Anki: older packages hold plain SQLite, newer ones hold it compressed with zstd.
-async function openAnki(file,prog){const z=await openZip(file);prog('Opening the Anki deck',.1);await Lib.js('lib/sql.js');const name=['collection.anki21b','collection.anki21','collection.anki2'].find(n=>z.files.has(n));if(!name)throw Error('No Anki collection was found inside this file.');
+async function openAnki(file,prog){const z=await openZip(file);prog('Opening the Anki deck',.1);await Lib.js(BASE+'lib/sql.js');const name=['collection.anki21b','collection.anki21','collection.anki2'].find(n=>z.files.has(n));if(!name)throw Error('No Anki collection was found inside this file.');
  if(z.files.get(name).us>260e6)throw Error('This deck is too large to open in a browser. In Anki, export one sub-deck or tag at a time.');
- let b=await z.bytes(name);const zs=x=>x[0]==0x28&&x[1]==0xb5&&x[2]==0x2f&&x[3]==0xfd;if(zs(b)){await Lib.js('lib/fzstd.js');b=fzstd.decompress(b)}prog('Reading cards',.5);await tick();
+ let b=await z.bytes(name);const zs=x=>x[0]==0x28&&x[1]==0xb5&&x[2]==0x2f&&x[3]==0xfd;if(zs(b)){await Lib.js(BASE+'lib/fzstd.js');b=fzstd.decompress(b)}prog('Reading cards',.5);await tick();
  const SQL=await initSqlJs(),db=new SQL.Database(b),rows=q=>db.exec(q)[0]?.values||[];let decks={};
  try{decks=Object.fromEntries(rows('select id,name from decks').map(([i,n])=>[i,String(n).replace(/\x1f/g,'::')]))}catch(e){try{decks=Object.fromEntries(Object.entries(JSON.parse(rows('select decks from col')[0][0])).map(([i,d])=>[i,d.name]))}catch(x){}}
  const nd=new Map(rows('select nid,min(did) from cards group by nid'));const notes=rows('select id,flds,tags from notes').map(([id,f,t])=>({f:String(f).split('\x1f'),tags:String(t).trim(),deck:decks[nd.get(id)]||'Deck'}));db.close();
- const media=async()=>{const raw=await z.bytes('media');if(!raw)return{};let m=raw,map={};if(zs(m)){await Lib.js('lib/fzstd.js');m=fzstd.decompress(m);let p=0,k=0;const vi=()=>{let r=0,s=1,c;do{c=m[p++];r+=(c&127)*s;s*=128}while(c&128);return r};while(p<m.length){vi();const e=vi()+p;while(p<e){const tag=vi();if((tag&7)==2){const l=vi();if(tag>>3==1)map[new TextDecoder().decode(m.subarray(p,p+l))]=String(k);p+=l}else vi()}k++}}
+ const media=async()=>{const raw=await z.bytes('media');if(!raw)return{};let m=raw,map={};if(zs(m)){await Lib.js(BASE+'lib/fzstd.js');m=fzstd.decompress(m);let p=0,k=0;const vi=()=>{let r=0,s=1,c;do{c=m[p++];r+=(c&127)*s;s*=128}while(c&128);return r};while(p<m.length){vi();const e=vi()+p;while(p<e){const tag=vi();if((tag&7)==2){const l=vi();if(tag>>3==1)map[new TextDecoder().decode(m.subarray(p,p+l))]=String(k);p+=l}else vi()}k++}}
    else try{map=Object.fromEntries(Object.entries(JSON.parse(new TextDecoder().decode(m))).map(([a,n])=>[n,a]))}catch(e){}
    return map};
- return{notes,media,get:async k=>{let d=await z.bytes(k);if(d&&zs(d)){await Lib.js('lib/fzstd.js');d=fzstd.decompress(d)}return d}}}
+ return{notes,media,get:async k=>{let d=await z.bytes(k);if(d&&zs(d)){await Lib.js(BASE+'lib/fzstd.js');d=fzstd.decompress(d)}return d}}}
 // A card keeps its front (fl letters of its text) and its fill-in marks (cl), so Flashcards can use it as it was in Anki.
 const fillIn=h=>plain(String(h).replace(/\{\{(c\d+)::/g,'\uE000$1\uE001').replace(/\}\}/g,'\uE002')).replace(/\uE000(c\d+)\uE001/g,'{{$1::').replace(/\uE002/g,'}}');
 async function readAnki(deck,notes,prog,want){const units=[],pics=[],bare=[],map=want?await deck.media():{};for(let i=0;i<notes.length;i++){const loc='Card '+(i+1),n=notes[i],fl=plain(n.f[0]).length,cl=/\{\{c\d+::/.test(n.f[0])&&fillIn(n.f[0]);units.push({loc,text:n.f.map(plain).filter(Boolean).join('\n').slice(0,2400)+(n.tags?'\nTags: '+n.tags.slice(0,200):''),fl,...(cl&&cl.length<2400?{cl}:{})});

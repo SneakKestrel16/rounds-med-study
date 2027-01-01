@@ -2,6 +2,8 @@
 
 A study app for medical students. It runs in the browser, installs as an app, and keeps everything on the computer it is installed on.
 
+The same code also makes **Rounds RN**, in `nursing/`, for the NCLEX-RN: select all that apply with partial credit, put in order, calculations, case studies with a growing chart, dosage practice, and nursing patients who get better or worse with what you do. Its data, question sets and settings are separate.
+
 - Step 1 and Step 2 CK style questions with cross-out, highlighter, calculator, lab values, marks and a timer for each question
 - An explanation for every choice, plus why the best answer beats each of the others
 - A section bookmark on every question
