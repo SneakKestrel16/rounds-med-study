@@ -7,6 +7,14 @@ What was decided while Rounds was first built, for whoever works on it next.
 - **Claude version:** a private page inside Claude with the same `app.css`, `js/` and `lib/`, and `claude-version/index.html` in place of `index.html`. It leaves out `js/offline.js`, `sw.js`, `fonts/`, `icons/` and the manifest. `SITE` in `core.js` is false there, and Claude, storage, images and downloads come from `window.claude`.
 - A change to shared code should go to both.
 
+## A second person, a second app (December 31, 2026)
+- A second person is preparing for the NCLEX-RN and uses a Windows laptop, a tablet and a phone. The owner asked for one place to run both apps, with everything else separate, and to choose for each change who gets it.
+- The second app is `nursing/`. It shares the code, and `RN` in `js/core.js` is the switch. Nothing of one is stored where the other's is: another database, other sets, settings, What's new, codes, keys and private repositories.
+- In Rounds Control a switch at the top changes which of the two people every page is about. Requests are made for both, whoever is shown.
+- Starter questions, lab values, medicines and nursing patients were written for this app. Sources: NCSBN test plan (April 2026) and scoring of select-all questions, CDC isolation Appendix A and PPE sequence, ACOG Practice Bulletins 183 and 222, ADA Standards of Care 2026, Surviving Sepsis Campaign 2026, AAP safe sleep 2022, NCSBN and ANA delegation 2019, AHA/ACC/HFSA heart failure 2022, ASAM alcohol withdrawal 2020. No nurse has reviewed them.
+- Not built: bow-tie, matrix, highlight and drop-down questions, and a test that adapts to the answers.
+- Progress in the nursing app is matched between devices through `.sync/` in its files repository. The medical app does not do this.
+
 ## Who it is for
 - The owner builds on Windows. The person who studies with it uses a Mac, through the website or the installed app, and starts with their own empty data.
 - On Windows, `tests/site.py` needs permission to make a folder link. If that fails, turn on Developer Mode or copy the project to `tests/srv/rounds-med-study`.

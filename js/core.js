@@ -8,8 +8,10 @@ const raw=s=>new Raw(s);
 const val=v=>v instanceof Raw?v.s:Array.isArray(v)?v.map(val).join(''):v===false||v==null?'':esc(v);
 const html=(p,...v)=>raw(p.reduce((a,s,i)=>a+val(v[i-1])+s));
 const SITE=!window.claude?.use; // true on GitHub Pages or in the installed app, false inside Claude
-// The owner can run Rounds with no Claude on this side: everything is made ahead and arrives in sets. See js/owner.js.
-const solo=()=>SITE&&!Owner.claude;
+// One code base, two apps: the medical one, and the nursing one in nursing/, whose index.html says data-app="nursing". Each has its own saved data, sets, settings and private repositories.
+const RN=document.documentElement.dataset.app=='nursing',BASE=RN?'../':'',W=(med,rn)=>RN?rn:med;
+// The owner can run Rounds with no Claude on this side: everything is made ahead and arrives in sets. See js/owner.js. The nursing app always runs that way.
+const solo=()=>RN||SITE&&!Owner.claude;
 const byHand=()=>SITE&&Local.cfg.mode=='paste'; // requests are carried to claude.ai and back, so each one should do as much as it can
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -26,11 +28,16 @@ const tick=()=>new Promise(r=>setTimeout(r));
 
 const SYSTEMS=['Cardiovascular','Respiratory','Renal','Gastrointestinal','Endocrine','Reproductive and breast','Hematology and oncology','Musculoskeletal and skin','Neurology','Psychiatry','Infectious disease','Immunology','Biostatistics and ethics','Multisystem'];
 const DISCS=['Pathology','Physiology','Pharmacology','Microbiology','Anatomy and embryology','Biochemistry and genetics','Immunology','Behavioral science and biostatistics','Internal medicine','Surgery','Pediatrics','Obstetrics and gynecology','Psychiatry','Emergency medicine'];
+// The nursing app sorts by subject and by the eight client needs of the NCLEX-RN test plan in effect since April 2026. tools/rounds.mjs reads these lists too.
+const RNSYS=['Fundamentals','Cardiovascular','Respiratory','Kidney and urinary','Digestive','Endocrine','Neurological','Muscles and bones','Skin and wounds','Blood, immune and infection','Cancer care','Maternity and newborn','Children','Mental health','Pharmacology','Leadership and ethics'];
+const RNNEED=['Management of care','Safety and infection prevention and control','Health promotion and maintenance','Psychosocial integrity','Basic care and comfort','Pharmacological and parenteral therapies','Reduction of risk potential','Physiological adaptation'];
+if(RN){SYSTEMS.splice(0,99,...RNSYS);DISCS.splice(0,99,...RNNEED)}
+const EXAMS=W(['Step 1','Step 2 CK'],['NCLEX-RN']),PACE=W(90,120); // seconds for each question: five hours for up to 150 on the NCLEX
 const REASONS=["Didn't know it",'Forgot it','Misread the question','Narrowed to two, chose wrong','Second-guessed myself','Ran out of time'];
 
 // ---------- storage: the person's private list in the artifact database, or this browser if that is not available ----------
 const S={sources:{},questions:{},cards:{},items:{},sets:{}};
-let P={exam:'Step 1',plan:null,drill:{},qsize:17,crit:null};
+let P={exam:EXAMS[0],plan:null,drill:{},qsize:17,crit:null};
 const Store={kind:'none',be:null,q:new Map(),busy:0,
  async open(){
   let db=null,id=null;
@@ -40,7 +47,7 @@ const Store={kind:'none',be:null,q:new Map(),busy:0,
    this.be={all:async c=>{const out=[];let last='';for(;;){const s=await col(c).where('id','>',last).orderBy('id').limit(500).get();s.docs.forEach(d=>out.push(clone(d.data())));if(s.docs.length<500)return out;last=out[out.length-1].id}},
     get:async(c,i)=>{const s=await col(c).doc(i).get();return s.exists?clone(s.data()):null},set:(c,o)=>col(c).doc(o.id).set(o),del:(c,i)=>col(c).doc(i).delete()};
    try{await this.load();this.kind='db';return}catch(e){this.err=e;this.kind='down';return}}
-  try{const idb=await new Promise((ok,no)=>{const r=indexedDB.open('rounds',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+  try{const idb=await new Promise((ok,no)=>{const r=indexedDB.open(W('rounds','rounds-nursing'),1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
    const run=(m,f)=>new Promise((ok,no)=>{const r=f(idb.transaction('kv',m).objectStore('kv'));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
    this.be={all:c=>run('readonly',s=>s.getAll(IDBKeyRange.bound(c+'/',c+'/\uffff'))),get:(c,i)=>run('readonly',s=>s.get(c+'/'+i)),set:(c,o)=>run('readwrite',s=>s.put(o,c+'/'+o.id)),del:(c,i)=>run('readwrite',s=>s.delete(c+'/'+i))};
    await this.load();this.kind='local'}
@@ -104,10 +111,11 @@ function sure(title,text,label,fn){confirmFn=fn;modal(html`<h2>${title}</h2><p>$
 // ---------- views and actions ----------
 const V={},A={},After={},T={}; // views, actions, after-render hooks, per-view temporary state
 const NAV=[['today','Today'],['practice','Question bank'],['objectives','Objectives'],['library','Files'],['cards','Flashcards'],['misses','Missed questions'],['plan','Study plan'],['assist','Ask Claude'],0,'Practice',['drills','Drugs and bugs'],['ecg','ECG'],['acidbase','Acid-base'],['patient','Patient simulator'],['present','Case presentation'],0,'Career',['papers','Literature'],['rotations','Rotation log'],['programs','Residency programs'],0,'App',['look','Appearance'],['changes','What’s new'],['backup','Install and export']];
+if(RN){const out=['present','papers','rotations','programs'];NAV.splice(0,99,...NAV.filter(x=>!out.includes(x[0])&&x!='Career').filter((x,i,l)=>x!==0||l[i+1]!==0));NAV.splice(NAV.findIndex(x=>x[0]=='drills'),0,['dosage','Dosage practice']);NAV.find(x=>x[0]=='drills')[1]='Medicines and isolation'}
 let view='today';
 const go=v=>{if(location.hash.slice(1)==v)render();else location.hash=v};
 function nav(){const due=Object.values(S.cards).filter(c=>c.due<=day()).length,n={cards:due,library:Object.keys(S.sources).length,sets:SITE?Packs.fresh().length:0};
- $('#nav').innerHTML=html`<b>Rounds</b>${myMenu().map(x=>!x?'':typeof x=='string'?html`<small>${x}</small>`:html`<a href="#${x[0]}" ${raw(view==x[0]?'aria-current="page"':'')}>${x[1]}${n[x[0]]?html`<i>${n[x[0]]}</i>`:''}</a>`)}`;const c=$('#nav [aria-current]');if(c&&innerWidth<=900)$('#nav').scrollLeft=c.offsetLeft-80}
+ $('#nav').innerHTML=html`<b>${W('Rounds','Rounds RN')}</b>${myMenu().map(x=>!x?'':typeof x=='string'?html`<small>${x}</small>`:html`<a href="#${x[0]}" ${raw(view==x[0]?'aria-current="page"':'')}>${x[1]}${n[x[0]]?html`<i>${n[x[0]]}</i>`:''}</a>`)}`;const c=$('#nav [aria-current]');if(c&&innerWidth<=900)$('#nav').scrollLeft=c.offsetLeft-80}
 function render(){const m=$('#main'),keep=document.activeElement?.id,pos=keep&&document.activeElement.selectionStart;m.innerHTML=val(V[view]());someBoxes(m);nav();After[view]?.();Pics.warm(m);
  if(keep){const e=document.getElementById(keep);if(e&&m.contains(e)){e.focus({preventScroll:true});try{e.setSelectionRange(pos,pos)}catch(x){}}}}
 function route(){const v=location.hash.slice(1);view=V[v]?v:v?'today':startPage();render();scrollTo(0,0)}
@@ -121,7 +129,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#modal').hidden)
  if(e.key=='Tab'&&!$('#modal').hidden){const f=$$('button,input,select,textarea,a[href]',$('#modal'));if(!f.length)return;if(e.shiftKey&&document.activeElement==f[0]){f[f.length-1].focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement==f[f.length-1]){f[0].focus();e.preventDefault()}}});
 async function boot(){Pics.get();await Store.open();if(SITE){await Local.load();await Packs.load();await Owner.load();navigator.storage?.persist?.().catch(()=>{})}AI.open();addEventListener('hashchange',route);
  if(Store.kind=='down'){$('#main').innerHTML=val(hero('Your saved work could not be reached','Nothing has been lost. Check your connection, then reload this page.'));return}
- await Undo.load();splitPlaces();freshStarters();Undo.draw();applyLook();route();Guide.start();if(SITE){Packs.check();Owner.check()}
+ await Undo.load();splitPlaces();freshStarters();Undo.draw();applyLook();if(RN)Sync.stamp();route();Guide.start();if(SITE){if(RN)Sync.run(true);Packs.check();Owner.check()}
  if(Store.kind=='local'&&!SITE)say('Not signed in to saved storage: your work stays in this browser only.');
  const hot=window.claude?.hot;hot?.snapshot?.(()=>({f:$$('#main input[id],#main textarea[id]').filter(e=>e.type!='file').map(e=>[e.id,e.type=='checkbox'?e.checked:e.value])}));
  hot?.ready?.(d=>d?.f?.forEach(([i,v])=>{const e=document.getElementById(i);if(e&&e.type!='file'){if(typeof v=='boolean')e.checked=v;else e.value=v}}));
